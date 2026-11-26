@@ -1,0 +1,6 @@
+# Models picked 2026-11-27 from OpenAI's pricing page; prices in prices.yaml.
+arms:
+  small: gpt-6-luna
+  mid: gpt-6.1-terra
+  flagship: gpt-6.2-astra
+judge: gpt-6.2-sol  # outside the three arms, so no arm is scored by itself
