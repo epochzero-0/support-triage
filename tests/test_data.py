@@ -1,3 +1,4 @@
+import hashlib
 import sys
 from collections import Counter
 from pathlib import Path
@@ -55,6 +56,14 @@ def test_no_near_duplicates_in_train(written):
 
 def test_no_near_duplicates_between_dev_and_test(written):
     assert not data.near_dup_mask(written["dev"], written["test"]).any()
+
+
+def test_frozen_hashes_match():
+    lines = (data.DATA / "FROZEN.sha256").read_text().splitlines()
+    frozen = {name: digest for digest, name in (line.split() for line in lines)}
+    assert set(frozen) == {"test.jsonl", "hard.jsonl"}
+    for name, digest in frozen.items():
+        assert hashlib.sha256((data.DATA / name).read_bytes()).hexdigest() == digest, name
 
 
 def test_filter_drops_twins_and_keeps_others():
