@@ -85,7 +85,10 @@ def call(model: str, instructions: str, message: str, schema: type[pydantic.Base
 
 
 def log_row(res: Result, *, id, arm: str, split: str, stage: int, pred, gold, **extra) -> dict:
-    """One runs/*.jsonl row, the same fields baseline.py writes plus tokens_cached and attempts."""
+    """One runs/*.jsonl row, the same fields baseline.py writes plus tokens_cached and attempts. A batch call has
+    latency None and adds sgd_billed, its cost at the batch rate."""
+    billed = {"sgd_billed": round(res.billed, 8)} if hasattr(res, "billed") else {}
     return {"id": id, "arm": arm, "split": split, "stage": stage, "pred": pred, "gold": gold,
-            "latency_ms": round(res.latency_ms, 1), "tokens_in": res.tokens_in, "tokens_cached": res.tokens_cached,
-            "tokens_out": res.tokens_out, "sgd": round(res.sgd, 8), "attempts": res.attempts, **extra}
+            "latency_ms": None if res.latency_ms is None else round(res.latency_ms, 1), "tokens_in": res.tokens_in,
+            "tokens_cached": res.tokens_cached, "tokens_out": res.tokens_out, "sgd": round(res.sgd, 8),
+            "attempts": res.attempts, **billed, **extra}

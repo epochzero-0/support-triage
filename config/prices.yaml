@@ -10,6 +10,10 @@ usd_per_1m_tokens:
   gpt-6.2-sol:   {input: 2.00, cached_input: 0.10, output: 10.00}
   gpt-6.2-astra: {input: 8.00, cached_input: 0.40, output: 40.00}
 
+# The Batch API bills every rate above at half, for all four models (same page, same date). Run logs keep the
+# standard-rate cost in `sgd` so arms compare; a batch row also carries `sgd_billed`.
+batch_factor: 0.5
+
 # ExchangeRate-API's daily rate. MAS's exchange-rate page loads its figures by script and couldn't be read.
 usd_to_sgd:
   rate: 1.29089

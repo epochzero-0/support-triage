@@ -1,0 +1,65 @@
+"""batch.py against a fake client: parse, retry of a failed request in a second batch, standard and billed cost."""
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Literal
+
+import pydantic
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import batch  # noqa: E402
+import llm  # noqa: E402
+
+
+class Verdict(pydantic.BaseModel):
+    score: Literal[1, 2, 3, 4, 5]
+
+
+def line(cid, text, tokens_in=1000, cached=0, out=50):
+    body = {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}],
+            "usage": {"input_tokens": tokens_in, "input_tokens_details": {"cached_tokens": cached},
+                      "output_tokens": out}}
+    return json.dumps({"custom_id": cid, "response": {"status_code": 200, "body": body}})
+
+
+class FakeClient:
+    """Each batch returns the next canned output file; records the custom_ids submitted."""
+
+    def __init__(self, *outputs):
+        self.outputs, self.submitted = list(outputs), []
+        self.files = SimpleNamespace(create=self._create, content=lambda fid: SimpleNamespace(text=fid))
+        self.batches = SimpleNamespace(create=self._batch, retrieve=self._retrieve)
+
+    def _create(self, file, purpose):
+        ids = [json.loads(l)["custom_id"] for l in file[1].getvalue().decode().splitlines()]
+        self.submitted.append(ids)
+        return SimpleNamespace(id="file")
+
+    def _batch(self, **kwargs):
+        return SimpleNamespace(id=f"b{len(self.submitted)}")
+
+    def _retrieve(self, bid):
+        return SimpleNamespace(status="completed", request_counts=None, output_file_id=self.outputs.pop(0))
+
+
+def test_run_retries_failures_and_costs(tmp_path, monkeypatch):
+    monkeypatch.setattr(batch, "RUNS", tmp_path)
+    oai = FakeClient("\n".join([line("a", '{"score": 5}'), line("b", "not json")]),  # c errored: absent
+                     "\n".join([line("b", '{"score": 2}'), line("c", '{"score": 4}')]))
+    req = {cid: ("gpt-6.2-sol", "rubric", "reply", Verdict, {}) for cid in "abc"}
+    res = batch.run("t", req, oai=oai)
+    assert oai.submitted == [["a", "b", "c"], ["b", "c"]]
+    assert {k: r.parsed.score for k, r in res.items()} == {"a": 5, "b": 2, "c": 4}
+    assert [res[k].attempts for k in "abc"] == [1, 2, 2]
+    one = llm.cost_sgd("gpt-6.2-sol", 1000, 0, 50)
+    assert abs(res["b"].sgd - 2 * one) < 1e-12 and abs(res["b"].billed - one) < 1e-12
+    row = llm.log_row(res["a"], id=1, arm="x", split="y", stage=3, pred=5, gold=None)
+    assert row["latency_ms"] is None and row["sgd_billed"] == round(one / 2, 8)
+
+
+def test_submit_resumes_saved_batch(tmp_path, monkeypatch):
+    monkeypatch.setattr(batch, "RUNS", tmp_path)
+    (tmp_path / "batch-t-1.id").write_text("saved")
+    assert batch.submit("t-1", {}, oai=None) == "saved"
