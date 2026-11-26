@@ -1,0 +1,28 @@
+# One line per intent for the stage 1 prompt. The trio lines are what separate dispute_invoice,
+# check_excess_data_charges and report_problem.
+activate_call_management_services: turn on call waiting, call forwarding, caller ID or another call feature
+activate_phone: activate a new phone, SIM or eSIM so the line starts working
+activate_roaming: turn on roaming or get a roaming pass before travelling abroad
+cancel_plan: end a plan or contract and close the line
+change_plan: move to a different plan with the same operator (upgrade, downgrade, more data)
+change_provider: switch operator, or port a number in or out
+check_cancellation_fee: ask what it costs to end a contract early (early termination charge)
+check_excess_data_charges: ask why the bill is high from data used over the plan's allowance; the customer accepts the charge but wants it explained
+check_mobile_payments: check charges for purchases billed to the phone bill (carrier billing, app stores, premium SMS)
+check_signal_coverage: ask whether there is coverage at a place before going there or signing up
+check_usage: see how much data, minutes or SMS are used or left this cycle
+customer_service: ask how to contact support, its hours or channels, with no specific problem stated
+deactivate_call_management_services: turn off call waiting, call forwarding, caller ID or another call feature
+deactivate_phone: suspend or deactivate a line or SIM, for example after losing the phone
+dispute_invoice: say a charge on the bill is wrong and contest it, ask for it to be corrected or reversed
+get_compensation: ask for a refund, credit or compensation for an outage, bad service or a mistake
+human_agent: ask to speak to a person, a live agent or a supervisor instead of the bot
+install_internet: set up home broadband or fibre, or book the installation
+invoices: get, read or download a bill or invoice
+pay: pay a bill now, or ask about a late or missed payment
+payment_methods: ask which payment methods are accepted, or change the card or method on file
+report_poor_signal_coverage: report weak or no signal at a place where the customer already uses the service
+report_problem: report that something is broken or not working (service down, app error, device fault), not a billing question
+schedule_payments: set up, change or cancel automatic or recurring payments
+set_usage_limits: set a spending or data cap, or usage alerts
+sign_up_for_plan: sign up for a new plan or become a new customer
