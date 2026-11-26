@@ -1,0 +1,50 @@
+{"id": "hard-01", "text": "why my bill got charge $45 for IDD calls one, i never call overseas leh. pls remove", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-02", "text": "this months bill wrong, i kena charged twice for the same plan", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-03", "text": "bill wrong", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-04", "text": "i want to contest the $120 roaming charge on my invoice, roaming was off the whole trip. also how do i set a data cap", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-05", "text": "Charged me for a premium SMS subscription I never signed up for. Want it reversed.", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-06", "text": "u guys still billing me after i terminated the line in march, can check or not", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-07", "text": "invoice amt dont match my plan, should be $30 not $48", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": "hard-08", "text": "why my bill so high this month ah? got extra data charge $25", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": "hard-09", "text": "how much u charge per GB once i go over my data", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": "hard-10", "text": "excess data??", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": "hard-11", "text": "Went over my 5GB on the 20th, what's the rate for the extra? And can I upgrade my plan so this stops", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": "hard-12", "text": "got sms say i used over my data limit, will kena charge how much", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": "hard-13", "text": "explian the overage charges on my last bil pls", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": "hard-14", "text": "my fibre down since morning, router light blinking red", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": "hard-15", "text": "cannot make calls at all, keep showing call failed", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": "hard-16", "text": "internet not working", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": "hard-17", "text": "app keep crashing when i try to top up, then my bill also show wrong amount", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": "hard-18", "text": "voicemail broke since yesterday cant listen to any msgs", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": "hard-19", "text": "Stop sending me these useless automated answers. Get me someone who actually knows what they're doing.", "intent": "human_agent", "category": "CONTACT"}
+{"id": "hard-20", "text": "i dont want to talk to a bot. put me thru to ur staff now", "intent": "human_agent", "category": "CONTACT"}
+{"id": "hard-21", "text": "this is the 4th time im explaining. can someone real pick this up already", "intent": "human_agent", "category": "CONTACT"}
+{"id": "hard-22", "text": "talk to person", "intent": "human_agent", "category": "CONTACT"}
+{"id": "hard-23", "text": "can transfer me to your officer or not", "intent": "human_agent", "category": "CONTACT"}
+{"id": "hard-24", "text": "speak to agent pls, and also my bill this month wrong", "intent": "human_agent", "category": "CONTACT"}
+{"id": "hard-25", "text": "no internet for 3 days, i want rebate for those days", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": "hard-26", "text": "line was down whole weekend, i expect a credit on my next bill", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": "hard-27", "text": "compensation for the outage?", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": "hard-28", "text": "my wfh day kena ruined by your outage. how u all going to make it up to me", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": "hard-29", "text": "pls refund me for the downtime last week and also tell me when my next bill is due", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": "hard-30", "text": "how to on call waiting", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": "hard-31", "text": "just got new sim card, how to activate", "intent": "activate_phone", "category": "SERVICES"}
+{"id": "hard-32", "text": "roaming??", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": "hard-33", "text": "want to terminate my fibre contract, moving overseas next month", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": "hard-34", "text": "can downgrade to cheaper plan or not, i dont use so much data", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": "hard-35", "text": "thinking of switching telco, how do i port my number out", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": "hard-36", "text": "if i break contract early how much i need to pay", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": "hard-37", "text": "wanna see my mobile payments for the last few months", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": "hard-38", "text": "got 5G coverage at punggol?", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": "hard-39", "text": "how much data i got left this month", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": "hard-40", "text": "cs hotline number pls", "intent": "customer_service", "category": "CONTACT"}
+{"id": "hard-41", "text": "how do i off call forwarding", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": "hard-42", "text": "phone stolen, deactivate it asap", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": "hard-43", "text": "collecting keys to my bto next month, need fibre installed", "intent": "install_internet", "category": "SERVICES"}
+{"id": "hard-44", "text": "can send me last 3 months bills, need for claim", "intent": "invoices", "category": "BILLING"}
+{"id": "hard-45", "text": "how to pay my outstanding $68", "intent": "pay", "category": "PAYMENT"}
+{"id": "hard-46", "text": "can pay using paynow anot", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": "hard-47", "text": "signal very weak in my hdb flat, always 1 bar only", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": "hard-48", "text": "want to set up giro for my monthly bill", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": "hard-49", "text": "pls cap my son's data at 10gb, he keep overusing", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": "hard-50", "text": "new to sg, want a postpaid plan with 100gb", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
