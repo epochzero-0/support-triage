@@ -11,12 +11,15 @@ def accuracy(gold: list[str], pred: list[str]) -> float:
 
 
 def macro_f1(gold: list[str], pred: list[str]) -> float:
-    """Unweighted mean of per-label F1 over every label in gold or pred; a label with no true positives scores 0."""
+    """Unweighted mean of per-label F1 over every label in gold or pred; a label with no true positives scores 0.
+
+    A pred of None (parse failure) is a miss for its gold label but not a label of its own.
+    """
     tp, n_pred, n_gold = Counter(), Counter(pred), Counter(gold)
     for g, p in zip(gold, pred, strict=True):
         if g == p:
             tp[g] += 1
-    labels = sorted(set(gold) | set(pred))
+    labels = sorted((set(gold) | set(pred)) - {None})
     f1s = [2 * tp[l] / (n_pred[l] + n_gold[l]) for l in labels]
     return sum(f1s) / len(labels)
 
@@ -36,8 +39,9 @@ def trio_accuracy(gold: list[str], pred: list[str]) -> float:
     return sum(g == p for g, p in pairs) / len(pairs)
 
 
-def escalate(pred: str, confidence: float, t: float) -> bool:
-    return pred in POLICY or confidence < t
+def escalate(pred: str | None, confidence: float, t: float) -> bool:
+    """pred None is a stage 1 parse failure: the message goes to a person."""
+    return pred is None or pred in POLICY or confidence < t
 
 
 def escalation_pr(gold: list[str], escalated: list[bool]) -> tuple[float, float]:

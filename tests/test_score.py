@@ -31,6 +31,13 @@ def test_macro_f1_counts_a_label_only_predicted():
     assert score.macro_f1([D, D], [D, R]) == pytest.approx(1 / 3)
 
 
+def test_parse_failure_is_wrong_and_escalated():
+    # row 2 failed to parse: accuracy 1/2; F1(D) = 2·1/(1+2) = 2/3 over the one label D
+    assert score.accuracy([D, D], [D, None]) == pytest.approx(1 / 2)
+    assert score.macro_f1([D, D], [D, None]) == pytest.approx(2 / 3)
+    assert score.escalate(None, 0.0, 0.0)
+
+
 def test_confusion():
     assert score.confusion(GOLD, PRED, [D, R, P]) == [
         [3, 1, 0],
