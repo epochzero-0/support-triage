@@ -1,0 +1,3 @@
+# frozen by hash: the bytes must match on every checkout
+data/*.jsonl text eol=lf
+data/FROZEN.sha256 text eol=lf
