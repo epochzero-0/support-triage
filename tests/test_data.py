@@ -1,4 +1,6 @@
 import hashlib
+import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -64,6 +66,27 @@ def test_frozen_hashes_match():
     assert set(frozen) == {"test.jsonl", "hard.jsonl"}
     for name, digest in frozen.items():
         assert hashlib.sha256((data.DATA / name).read_bytes()).hexdigest() == digest, name
+
+
+KB = Path(__file__).resolve().parents[1] / "kb"
+
+
+def test_every_intent_maps_to_kb_entries(written):
+    intent_map = json.loads((KB / "intent_map.json").read_text(encoding="utf-8"))
+    entries = {p.name for p in KB.glob("*.md")}
+    assert set(intent_map) == {r["intent"] for r in written["test"]}
+    assert all(intent_map.values())
+    mapped = {name for names in intent_map.values() for name in names}
+    assert mapped == entries  # no missing file, no orphan entry
+    assert 15 <= len(entries) <= 25
+
+
+def test_every_kb_entry_names_its_source():
+    for path in KB.glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        assert re.search(r"^Modelled on: .*", text, re.M), path.name
+        assert "https://" in text.split("\n\n")[1], path.name
+        assert "—" not in text, path.name  # no em dashes in tracked prose
 
 
 def test_filter_drops_twins_and_keeps_others():
