@@ -11,7 +11,9 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import numpy as np
 from datasets import load_dataset
+from rapidfuzz import process
 from rapidfuzz.distance import Levenshtein
 
 DATASET = "bitext/Bitext-telco-llm-chatbot-training-dataset"
@@ -70,6 +72,55 @@ def split_eval(rows: list[dict], seed: int = SEED) -> tuple[list[dict], list[dic
     return rest, dev, test
 
 
+def near_dup_mask(pool: list[dict], held_out: list[dict]) -> np.ndarray:
+    """True for each pool row within NEAR_DUP of any held-out row."""
+    d = process.cdist(
+        [normalise(r["text"]) for r in pool],
+        [normalise(r["text"]) for r in held_out],
+        scorer=Levenshtein.normalized_distance,
+        dtype=np.float32,
+        workers=-1,
+    )
+    return (d <= NEAR_DUP).any(axis=1)
+
+
+def filter_pool(rest: list[dict], held_out: list[dict]) -> tuple[list[dict], int]:
+    """Drop every pool row within NEAR_DUP of a dev or test row; return (train, dropped count)."""
+    mask = near_dup_mask(rest, held_out)
+    return [r for r, m in zip(rest, mask) if not m], int(mask.sum())
+
+
+def build() -> dict[str, list[dict]]:
+    rest, dev, test = split_eval(load())
+    train, dropped = filter_pool(rest, dev + test)
+    print(f"{dropped} near-duplicates of dev/test dropped from the pool of {len(rest)}")
+    return {"train": train, "dev": dev, "test": test}
+
+
+def check() -> bool:
+    """Print per-intent counts of each written split and verify sizes, overlap and the near-duplicate filter."""
+    splits = {name: read_jsonl(DATA / f"{name}.jsonl") for name in ("train", "dev", "test")}
+    counts = {name: Counter(r["intent"] for r in rows) for name, rows in splits.items()}
+    intents = sorted(counts["train"] | counts["dev"] | counts["test"])
+    print(f"{'intent':38} {'train':>6} {'dev':>4} {'test':>4}")
+    for i in intents:
+        print(f"{i:38} {counts['train'][i]:6} {counts['dev'][i]:4} {counts['test'][i]:4}")
+    print(f"{len(intents)} intents; train {len(splits['train'])}, dev {len(splits['dev'])}, test {len(splits['test'])}")
+
+    ok = len(intents) == 26
+    ok &= all(counts["test"][i] == N_TEST and counts["dev"][i] == N_DEV for i in intents)
+    ids = [{r["id"] for r in rows} for rows in splits.values()]
+    overlap = len(ids[0] & ids[1]) + len(ids[0] & ids[2]) + len(ids[1] & ids[2])
+    near = int(near_dup_mask(splits["train"], splits["dev"] + splits["test"]).sum())
+    total = sum(len(rows) for rows in splits.values())
+    print(f"id overlap between splits: {overlap}")
+    print(f"train rows within {NEAR_DUP} of a dev/test row: {near}")
+    print(f"dropped from the pool: {26000 - total}")
+    ok &= overlap == 0 and near == 0
+    print("OK" if ok else "FAIL")
+    return ok
+
+
 def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as f:
@@ -83,16 +134,13 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def main() -> None:
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    rows = load()
-    counts = Counter(r["intent"] for r in rows)
-    print(f"{len(rows)} rows, {len(counts)} intents")
-    for intent, n in sorted(counts.items()):
-        print(f"  {intent:38} {n}")
-    rest, dev, test = split_eval(rows)
-    for name, split in [("train", rest), ("dev", dev), ("test", test)]:
-        write_jsonl(DATA / f"{name}.jsonl", split)
-        print(f"{name}: {len(split)}")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--check", action="store_true", help="verify the written splits instead of building them")
+    if p.parse_args().check:
+        raise SystemExit(0 if check() else 1)
+    for name, rows in build().items():
+        write_jsonl(DATA / f"{name}.jsonl", rows)
+        print(f"{name}: {len(rows)}")
 
 
 if __name__ == "__main__":
