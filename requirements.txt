@@ -1,3 +1,7 @@
 datasets==5.2.0
 rapidfuzz==3.14.6
 pytest==9.2.0
+openai==3.60.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+PyYAML==6.0.4
