@@ -1,0 +1,17 @@
+# local only: Claude rules and the build spec
+CLAUDE.md
+.claude/
+BUILD.md
+
+# secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# run logs: only the runs RESULTS.md cites are committed, with git add -f
+runs/*
+!runs/.gitkeep
