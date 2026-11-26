@@ -3,10 +3,10 @@
 python -m eval.sample                 30 replies from runs/small-test.jsonl into eval/hand_scores.csv
 
 Only messages with a reply are eligible (not escalated, reply parsed). The sample covers every eligible intent once,
-then spends the rest on intents drawn at random; slots cycle through short, mid and long replies (word-count
-tertiles of all eligible replies), so lengths come out 10 / 10 / 10. A slot whose intent has no reply in its length
-bin takes the nearest bin that has one. Intent is the gold intent: the scorer judges the reply against what the
-customer asked.
+then spends the rest on intents drawn at random. Each slot takes its intent's reply from the length bin (word-count
+tertile of all eligible replies) picked least so far, among the bins that intent has a reply in, so lengths come out
+as close to 10 / 10 / 10 as the intents allow. Intent is the gold intent: the scorer judges the reply against what
+the customer asked.
 """
 
 import argparse
@@ -47,14 +47,14 @@ def sample(rows: list[dict], n: int = 30, seed: int = SEED) -> list[dict]:
     slots = intents[:n]
     while len(slots) < n:
         slots += rng.sample(intents, min(len(intents), n - len(slots)))
-    picked = []
+    picked, filled = [], [0, 0, 0]
     for i, intent in enumerate(slots):
-        want = i % 3
-        for b in sorted(range(3), key=lambda b: (abs(b - want), b)):
-            free = [r for r in cells[intent, b] if r not in picked]
-            if free:
-                picked.append(rng.choice(free))
-                break
+        open_bins = [b for b in range(3) if any(r not in picked for r in cells[intent, b])]
+        if not open_bins:
+            continue
+        b = min(open_bins, key=lambda b: (filled[b], abs(b - i % 3), b))
+        picked.append(rng.choice([r for r in cells[intent, b] if r not in picked]))
+        filled[b] += 1
     return picked
 
 
