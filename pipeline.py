@@ -13,6 +13,7 @@ row per stage; an escalated message's stage 3 row has reply None and zero tokens
 
 import argparse
 import json
+import os
 import random
 from collections import defaultdict
 from functools import cache
@@ -148,7 +149,7 @@ def run(split: str, arm: str, one: bool, id: int | None = None) -> None:
     todo = [next(r for r in rows if id in (None, r["id"]))] if one else [r for r in rows if r["id"] not in done]
     t = threshold()
     RUNS.mkdir(exist_ok=True)
-    with open(out, "a", encoding="utf-8", newline="\n") as f:
+    with open(os.devnull if one else out, "a", encoding="utf-8", newline="\n") as f:  # --one logs nothing
         for i, r in enumerate(todo, 1):
             log = triage(r, arm, split, t, lf)
             if not one:
