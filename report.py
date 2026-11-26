@@ -7,6 +7,7 @@ python report.py --verify   recompute and diff against RESULTS.md; exit 1 on any
 import argparse
 import difflib
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -15,8 +16,12 @@ from eval import score
 
 ROOT = Path(__file__).parent
 RUNS, RESULTS = ROOT / "runs", ROOT / "RESULTS.md"
-ARMS = {"keyword": "Keyword rule"}  # display order
+ARMS = {"keyword": "Keyword rule", "small": "Small tier", "mid": "Mid tier", "flagship": "Flagship"}  # display order
 SPLITS = ("test", "hard")  # dev runs are for choosing t and prompts, never reported
+MARGIN = 0.05  # PROBLEM.md: the cheapest arm within 5 points of the best resolved share
+# Estimate made before the Phase 5 runs from small-test's token counts and prices.yaml, US$, at the rates billed.
+ESTIMATE_USD = {"small-hard": 0.01, "mid-test": 0.76, "mid-hard": 0.06, "flagship-test": 3.06,
+                "flagship-hard": 0.49, "judge": 2.33}
 
 
 def load_runs() -> dict[tuple[str, str], list[dict]]:
@@ -47,6 +52,135 @@ def stage_rows(log: list[dict]) -> list[str]:
     ]
 
 
+def pct(xs: list[float], p: float) -> float:
+    xs = sorted(xs)
+    return xs[max(0, math.ceil(p * len(xs)) - 1)]
+
+
+def outcomes(log: list[dict], scores: dict | None) -> dict:
+    """End-to-end numbers for one run: reply >= 4 share, resolved share, per-message latency, S$ per 1k messages.
+    A message is resolved when it isn't escalated, stage 1 is right and the judge scored its reply 4 or 5."""
+    by = defaultdict(dict)
+    for r in log:
+        by[r["id"]][r["stage"]] = r
+    msgs = list(by.values())
+    n = len(msgs)
+    replied = [m for m in msgs if not m[2]["pred"]]
+    good = (lambda m: (scores.get(m[1]["id"]) or 0) >= 4) if scores is not None else None
+    lat = [sum(m[s]["latency_ms"] for s in m if s != 2) for m in msgs] \
+        if all(m[s]["latency_ms"] is not None for m in msgs for s in m) else None
+    return {
+        "n": n,
+        "reply4": sum(map(good, replied)) / len(replied) if good and replied else None,
+        "resolved": sum(m[1]["pred"] == m[1]["gold"] and good(m) for m in replied) / n if good else None,
+        "lat": (pct(lat, 0.5), pct(lat, 0.95)) if lat else None,
+        "per1k": sum(r["sgd"] for r in log) / n * 1000,
+    }
+
+
+def compare(runs) -> list[str]:
+    from llm import pipeline_config
+
+    models = pipeline_config()["arms"]
+    head = ["Arm", "Model", "Intent acc", "Trio acc", "Esc. recall", "Esc. precision", "% escalated", "Reply ≥4",
+            "Resolved", "Hard-set resolved", "p50 / p95 ms", "S$ / 1k msgs"]
+    lines = [
+        "## The comparison",
+        "",
+        "One row per arm on the 520 test messages, with the 50-message hard set's resolved share beside it. A message",
+        "is resolved when it isn't escalated, stage 1 picked the right intent, and the judge scored the reply 4 or 5.",
+        "Reply ≥4 is the share of written replies scoring 4 or 5. Latency is per message, stage 1 plus stage 3, from",
+        "sequential calls. S$ / 1k msgs is stages 1 and 3 at OpenAI's standard rates; the judge is not counted.",
+        "",
+        "| " + " | ".join(head) + " |",
+        "|" + "---|" * len(head),
+    ]
+    out, notes = {}, []
+    for arm, name in ARMS.items():
+        if (arm, "test") not in runs:
+            continue
+        test, hard = runs[arm, "test"], runs.get((arm, "hard"))
+        reply = arm in models
+        o = outcomes(test, judge_scores(runs, arm, "test") if reply else None)
+        oh = outcomes(hard, judge_scores(runs, arm, "hard") if reply else None) if hard else None
+        s = stage_rows(test)
+        lat, mark = o["lat"], ""
+        if lat is None and oh and oh["lat"]:
+            lat, mark = oh["lat"], " †"
+            notes.append(f"† {name}: its test run went through the Batch API at half price, which measures no "
+                         "latency, so p50 / p95 come from its 50 hard-set messages run at the standard tier.")
+        fmt = (lambda v: f"{v:.1%}" if v is not None else "–")
+        cells = [name, f"`{models[arm]}`" if reply else "–", s[1], s[3], s[4], s[5], s[6],
+                 fmt(o["reply4"]), fmt(o["resolved"]), fmt(oh["resolved"]) if oh else "–",
+                 f"{lat[0]:,.0f} / {lat[1]:,.0f}{mark}" if lat and lat[1] >= 1 else
+                 (f"{lat[0]:.2f} / {lat[1]:.2f}" if lat else "–"),
+                 f"{o['per1k']:.2f}"]
+        lines.append("| " + " | ".join(cells) + " |")
+        if reply:
+            out[arm] = o
+    if notes:
+        lines += [""] + notes
+    lines += ["", "The keyword rule has no reply stage, so it resolves nothing on its own."]
+    if all(arm in out and out[arm]["resolved"] is not None for arm in models):
+        lines += [""] + pick(out, models)
+    return lines
+
+
+def pick(out: dict, models: dict) -> list[str]:
+    best = max(out, key=lambda a: out[a]["resolved"])
+    near = [a for a in out if out[best]["resolved"] - out[a]["resolved"] <= MARGIN + 1e-9]
+    chosen = min(near, key=lambda a: out[a]["per1k"])
+    flag = out["flagship"]
+    ratio = flag["per1k"] / out[chosen]["per1k"]
+    gap = (out[chosen]["resolved"] - flag["resolved"]) * 100
+    return [
+        f"**Pick: {ARMS[chosen].lower()}, `{models[chosen]}`.** It is the cheapest arm whose resolved share is within "
+        f"{MARGIN * 100:.0f} points of the best ({ARMS[best].lower()}, {out[best]['resolved']:.1%}), the margin `PROBLEM.md` sets.",
+        f"It resolves {out[chosen]['resolved']:.1%} at S${out[chosen]['per1k']:.2f} per 1,000 messages: "
+        f"{ratio:.1f}x cheaper than the flagship (S${flag['per1k']:.2f}), at {gap:+.1f} points of resolved share "
+        f"({flag['resolved']:.1%} for the flagship).",
+    ]
+
+
+def judge_scores(runs, arm: str, split: str) -> dict | None:
+    log = runs.get(("judge", f"{arm}-{split}"))
+    return {r["id"]: r["pred"] for r in log} if log is not None else None
+
+
+def budget(runs) -> list[str]:
+    from llm import prices
+
+    rate = prices()["usd_to_sgd"]["rate"]
+    lines = [
+        "",
+        "## Spend",
+        "",
+        "Logged is what the run logs record at the rate billed: the Batch API's half rate for batch rows",
+        "(`sgd_billed`), the standard rate otherwise. The estimate was made before the Phase 5 runs from the small",
+        "tier's test-run token counts and `config/prices.yaml`. Single test calls made outside a run are not logged.",
+        "",
+        "| Run | Estimate, US$ | Logged, US$ | Logged, S$ |",
+        "|---|---|---|---|",
+    ]
+    tot = {"judge": 0.0}
+    for (arm, split), log in sorted(runs.items()):
+        billed = sum(r.get("sgd_billed", r["sgd"]) for r in log)
+        if arm == "judge" and split != "reference":
+            tot["judge"] += billed
+        elif billed:
+            tot[f"{arm}-{split}"] = billed
+    total = 0.0
+    for key, sgd in tot.items():
+        if not sgd and key not in ESTIMATE_USD:
+            continue
+        est = ESTIMATE_USD.get(key)
+        name = "judge, every reply" if key == "judge" else key
+        lines.append(f"| {name} | {f'{est:.2f}' if est is not None else '–'} | {sgd / rate:.2f} | {sgd:.2f} |")
+        total += sgd
+    lines.append(f"| total | {sum(ESTIMATE_USD.values()):.2f} (Phase 5 runs) | {total / rate:.2f} | {total:.2f} |")
+    return lines
+
+
 def render() -> str:
     runs = load_runs()
     head = ["Arm", "Set", "Messages", "Intent acc", "Macro-F1", "Trio acc", "Esc. recall", "Esc. precision",
@@ -55,6 +189,8 @@ def render() -> str:
         "# Results",
         "",
         "Generated by `report.py` from the run logs in `runs/`. To change it, rerun `python report.py`.",
+        "",
+        *compare(runs),
         "",
         "## Stage 1 and 2: classify and escalate",
         "",
@@ -71,6 +207,9 @@ def render() -> str:
                 lines.append("| " + " | ".join(cells) + " |")
     if ("judge", "reference") in runs:
         lines += judge_rows(runs["judge", "reference"])
+        hashes = {r["rubric"] for (arm, _), log in runs.items() if arm == "judge" for r in log}
+        assert len(hashes) == 1, f"judge logs mix rubrics {hashes}"
+    lines += budget(runs)
     return "\n".join(lines) + "\n"
 
 
