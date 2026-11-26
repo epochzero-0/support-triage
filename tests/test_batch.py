@@ -80,6 +80,27 @@ def test_pipeline_run_batch_writes_three_rows_per_message(tmp_path, monkeypatch)
     assert log[2]["pred"] == "hi" and log[2]["kb"] == pipeline.retrieve("pay")
 
 
+def test_judge_run_scores_replies_only(tmp_path, monkeypatch):
+    from eval import judge
+
+    (tmp_path / "runs").mkdir()
+    rows = [{"id": "hard-01", "split": "hard", "stage": 3, "pred": None, "kb": []},
+            {"id": "hard-03", "split": "hard", "stage": 3, "pred": "Tap Bills.", "kb": ["bills.md"]}]
+    (tmp_path / "runs" / "small-hard.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    def fake_run(name, requests, oai=None):
+        assert list(requests) == ["hard-03"] and "Tap Bills." in requests["hard-03"][2]
+        r = llm.Result(parsed=judge.Verdict(reason="ok", score=4), attempts=1, latency_ms=None, sgd=0.002)
+        r.billed = 0.001
+        return {"hard-03": r}
+
+    monkeypatch.setattr(judge, "ROOT", tmp_path)
+    monkeypatch.setattr(batch, "run", fake_run)
+    out = judge.judge_run("small-hard")
+    assert [(o["id"], o["arm"], o["split"], o["pred"]) for o in out] == [("hard-03", "judge", "small-hard", 4)]
+    assert (tmp_path / "runs" / "judge-small-hard.jsonl").exists()
+
+
 def test_submit_resumes_saved_batch(tmp_path, monkeypatch):
     monkeypatch.setattr(batch, "RUNS", tmp_path)
     (tmp_path / "batch-t-1.id").write_text("saved")

@@ -1,6 +1,7 @@
 """Score stage 3 replies 1 to 5 against eval/rubric.md with the judge model from config/pipeline.yaml.
 
 python -m eval.judge    judge the 30 reference-scored replies in eval/hand_scores.csv into runs/judge-reference.jsonl
+python -m eval.judge --run small-test    judge every reply in runs/small-test.jsonl into runs/judge-small-test.jsonl
 
 The judge sees the customer message, the KB entries the reply was written from, and the reply. Calls run on parallel
 workers; BUILD.md sets no latency rule for the judge. The log is rewritten on every run, so after a rubric rewrite it
@@ -81,10 +82,42 @@ def judge_reference(workers: int) -> list[dict]:
     return out
 
 
+def judge_run(run: str) -> list[dict]:
+    """Judge every reply in runs/<run>.jsonl through the Batch API into runs/judge-<run>.jsonl (arm "judge", split
+    the run's name). Escalated messages and replies that failed to parse have no reply, so they get no row."""
+    import batch
+    from data import DATA, read_jsonl
+
+    log = [json.loads(l) for l in (ROOT / "runs" / f"{run}.jsonl").read_text(encoding="utf-8").splitlines()]
+    replies = [r for r in log if r["stage"] == 3 and r["pred"] is not None]
+    split = replies[0]["split"]
+    text = {r["id"]: r["text"] for r in read_jsonl(DATA / f"{split}.jsonl")}
+    model, inst, sha = llm.pipeline_config()["judge"], instructions(), rubric_hash()
+    res = batch.run(f"judge-{run}", {str(r["id"]): (model, inst, judge_input(text[r["id"]], r["kb"], r["pred"]),
+                                                    Verdict, {"prompt_cache_key": "judge"}) for r in replies})
+    out = []
+    for r in replies:
+        v = res[str(r["id"])]
+        out.append(llm.log_row(v, id=r["id"], arm="judge", split=run, stage=3,
+                               pred=v.parsed.score if v.parsed else None, gold=None,
+                               reason=v.parsed.reason if v.parsed else None, rubric=sha))
+    path = ROOT / "runs" / f"judge-{run}.jsonl"
+    path.write_text("".join(json.dumps(o, ensure_ascii=False) + "\n" for o in out), encoding="utf-8", newline="\n")
+    scores = [o["pred"] for o in out]
+    print(f"{run}: {len(out)} replies, {sum(s is not None and s >= 4 for s in scores)} scored 4+, "
+          f"{scores.count(None)} unparsed, S${sum(o['sgd_billed'] for o in out):.4f} billed")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=8)
-    out = judge_reference(ap.parse_args().workers)
+    ap.add_argument("--run", help="judge runs/<run>.jsonl's replies through the Batch API, e.g. small-test")
+    a = ap.parse_args()
+    if a.run:
+        judge_run(a.run)
+        return
+    out = judge_reference(a.workers)
     from eval import score
 
     pairs = [(o["pred"], o["gold"]) for o in out]
