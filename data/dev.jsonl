@@ -1,0 +1,260 @@
+{"id": 41, "text": "wanna challenge a fucking internet bill how to do it", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 90, "text": "id like to appeal a phone bill were could i do it", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 109, "text": "there are charges on my internet bill that I don't recognize , can you help me appealing it?", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 217, "text": "i need assistance appealing an invoice", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 332, "text": "my phone bill is incorrect, can you challenge it?", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 696, "text": "could ya help me challpenging a fucking phone bill", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 711, "text": "i have to challenger a bill where can i do it", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 746, "text": "my invoice isnt correct id like to dispute it", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 759, "text": "I want to appeal a fucking phone bill, could I get some help?", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 981, "text": "wanna appeal a fucking bill can i ge some help", "intent": "dispute_invoice", "category": "BILLING"}
+{"id": 1253, "text": "i cannot find my last fucking invoices can ya help me to get them", "intent": "invoices", "category": "BILLING"}
+{"id": 1349, "text": "I want my lasts bills, could you help me to check them ?", "intent": "invoices", "category": "BILLING"}
+{"id": 1365, "text": "id like to know about my last month fucking internet bills how do i find more informtaion", "intent": "invoices", "category": "BILLING"}
+{"id": 1384, "text": "i cant find my fucking internet bill can ya help me get it", "intent": "invoices", "category": "BILLING"}
+{"id": 1541, "text": "where do i check my internet bills", "intent": "invoices", "category": "BILLING"}
+{"id": 1611, "text": "wanna know about my last month phone bills where can i find more information", "intent": "invoices", "category": "BILLING"}
+{"id": 1686, "text": "i lost my last bill get it", "intent": "invoices", "category": "BILLING"}
+{"id": 1689, "text": "I have to check ym last phone bills, where do I do it?", "intent": "invoices", "category": "BILLING"}
+{"id": 1871, "text": "i want my last internetbills see them", "intent": "invoices", "category": "BILLING"}
+{"id": 1923, "text": "could I check my fucking bills?", "intent": "invoices", "category": "BILLING"}
+{"id": 2021, "text": "I need a fucking compensation, help me to get it", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2094, "text": "I need to receive a fucking compensation, how doI do it?", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2232, "text": "wannaz receive a compensation i need help", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2263, "text": "I'm lookig for a compensation, could I get some help?", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2287, "text": "I need help getting a fucking compensation", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2403, "text": "i hsve to get a fucking compensation could uhelp me", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2488, "text": "wanna rwceive a fucking compensation how could i do it", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2683, "text": "cab you help me to get a fucking compensation?", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2888, "text": "I want a compensation, I would like to get it", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 2978, "text": "I am looking for a fucking compensation, I need help", "intent": "get_compensation", "category": "COMPLAINTS"}
+{"id": 3279, "text": "I got to report poor internet signal coverage , help me", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3416, "text": "id like to report poor signal coverage could ya help me", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3433, "text": "wanna complain about poor signal coverage where to do it", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3447, "text": "wana complain about poor mobile signal coverage can i get some help", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3456, "text": "i need help to report poor internet signal coverage", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3576, "text": "help me to complani about poor mobile signal coverage", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3744, "text": "I have to report poor internet signal coverage, I need assistance", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3766, "text": "how to report poor signal coveragw?", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3795, "text": "need to report poor cell signal coverage how can i do it", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 3840, "text": "I would like to complain about poor cell signal coverage", "intent": "report_poor_signal_coverage", "category": "COMPLAINTS"}
+{"id": 4349, "text": "my intenret is down, how could I report a fucking service problem?", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4398, "text": "I got ot report the fucking problems, will you help me?", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4496, "text": "wann report the fucking service problems how can i do it", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4572, "text": "I want to report internet faults , how to do it?", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4699, "text": "need to report a fault can ya help me", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4790, "text": "I have to report a fucking internet problem", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4830, "text": "i have to report the fucking issues how could i do it", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4843, "text": "I'd like to report a mobile phone fault help me", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4902, "text": "id like tp report a fault how can i do it", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 4990, "text": "I'd like to report the fucking internet problems can i get some help", "intent": "report_problem", "category": "COMPLAINTS"}
+{"id": 5057, "text": "wanna know about the fucking excess data chrages", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5189, "text": "I would like to know about the fucking excess data charges , where do I get more information?", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5346, "text": "need to see the fucking excess data charges  could i get some help", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5500, "text": "i got to check the fucking excess data chargds i need assistance", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5509, "text": "id like to check excess data charges where can i do it", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5604, "text": "I need to check excess data charges, help me", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5755, "text": "where could I get infomration about excess data charges?", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5794, "text": "I have to  see excess data charges, I need help", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5913, "text": "could you help me seeing excess data charges?", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 5932, "text": "id like to see the fucking excess data chargves i need help", "intent": "check_excess_data_charges", "category": "CONSUMPTION"}
+{"id": 6067, "text": "tell me  about my fucking usage", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6085, "text": "i got to seed my fucking usage can ya help me", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6102, "text": "I have tp see my fucking usage, help me", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6277, "text": "I want help checking my usage", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6330, "text": "I would like to know about my usage, how could I get more information?", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6467, "text": "i need information about my fucking usage how could i find  it", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6540, "text": "i want assistance checiing my usage", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6671, "text": "I have to check my fucking usage, I need help", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6892, "text": "I want to know more about my usage, oculd you find some information?", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 6934, "text": "I got to see my fucking usage", "intent": "check_usage", "category": "CONSUMPTION"}
+{"id": 7122, "text": "i got tp set my minutes allowance", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7170, "text": "I'd like to set my fucking messagingh allowance, can I get some help?", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7219, "text": "I want to set my fucking data allowance, where do I do it?", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7294, "text": "I'd like to increase my fucking minutes allowane, could you help me?", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7394, "text": "I have to set my fucking messaging allowance, where could I do it?", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7430, "text": "I need to increase my fucking usage limitys, how can I do it?", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7465, "text": "i got to set my fucking minutes allowance i need help", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7585, "text": "I'd like to set my messaging allowance where could i do it", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7618, "text": "help me set mymessaging allowance", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 7721, "text": "can you help me increase my fucking data allowance ?", "intent": "set_usage_limits", "category": "CONSUMPTION"}
+{"id": 8011, "text": "I'd like to talk to client service colud i get some help", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8175, "text": "I have to contact customer service, could you help me?", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8351, "text": "I'd like to call fucking service, wilpl you help me?", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8382, "text": "need to speak with customer support were could i do it", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8431, "text": "i got to contact customer service where do i do it", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8514, "text": "is itpossible to speak with customer service", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8543, "text": "i got to call custmoer support where do i do it", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8582, "text": "I gt to contact fucking service, can you help me?", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8699, "text": "I want to talk t customer support", "intent": "customer_service", "category": "CONTACT"}
+{"id": 8834, "text": "I'd like to speak with fucking support ho can i do it", "intent": "customer_service", "category": "CONTACT"}
+{"id": 9036, "text": "how to speak with fucking someone?", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9077, "text": "can ya help me speakingwith a person", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9098, "text": "wqnna speak with somebody where to do it", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9159, "text": "I got to talk to a fucking operator, where do I do it?", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9244, "text": "is it possible to talk to fucking somebody", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9355, "text": "I need to talk to a fucking human agent, where do I do it?", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9701, "text": "i dont understand ya can i speak with a human", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9819, "text": "i do not understand ya help me talking to fuckking someone", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9821, "text": "I'd like to speak with a person, where do I do it?", "intent": "human_agent", "category": "CONTACT"}
+{"id": 9962, "text": "I'd like ot speak with a person how could i do it", "intent": "human_agent", "category": "CONTACT"}
+{"id": 10023, "text": "i want assistance seeng mobile payments", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10046, "text": "I would like to check fucking mobile payments, where to  do it?", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10137, "text": "I need to see fucking mobile payments, could I get some help?", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10171, "text": "id like to check mobile paymnets help me", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10465, "text": "I need to check fucking mobile payments, how to doit?", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10545, "text": "I got to see mobile payments, where to do it?", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10713, "text": "can I see mobile payments?", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10854, "text": "I need to see fucking mobile payments, help me", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10878, "text": "i got to see mobile payments how could i do it", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 10969, "text": "i have to see fucking mobile payments i need assistance", "intent": "check_mobile_payments", "category": "PAYMENT"}
+{"id": 11214, "text": "i got to pay with a fucking credit card hel me", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11251, "text": "I'd like to pay with an fucking card, I need help", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11267, "text": "ihave to see ur payment methods can i get some help", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11284, "text": "can you help me to check your payment methods?", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11323, "text": "i have to check ur fuckng payment methods", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11429, "text": "I'd like to pay with a debit card, can you help me?", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11534, "text": "what fucking payment methods are available?", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11879, "text": "wanna see ur fucking  payment options could ya help me", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11900, "text": "I got to see your fucking payment options, where can I do it ?", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 11944, "text": "I'd like to pay by card i ned help", "intent": "payment_methods", "category": "PAYMENT"}
+{"id": 12020, "text": "I golt to make a transfer, where can I do it?", "intent": "pay", "category": "PAYMENT"}
+{"id": 12135, "text": "how can i make transfers", "intent": "pay", "category": "PAYMENT"}
+{"id": 12169, "text": "need tro make fucking transfers help me", "intent": "pay", "category": "PAYMENT"}
+{"id": 12219, "text": "I need to make a fucking transfer, where do I do itr?", "intent": "pay", "category": "PAYMENT"}
+{"id": 12343, "text": "I need to make payments, how to do it ?", "intent": "pay", "category": "PAYMENT"}
+{"id": 12402, "text": "need to make a trnasfer can uhelp me", "intent": "pay", "category": "PAYMENT"}
+{"id": 12715, "text": "i have to make transfers could uhelpme", "intent": "pay", "category": "PAYMENT"}
+{"id": 12802, "text": "could ya help me make fucking transfers", "intent": "pay", "category": "PAYMENT"}
+{"id": 12816, "text": "could ay help me to make transfers", "intent": "pay", "category": "PAYMENT"}
+{"id": 12927, "text": "id like to make a fucking pamyent help me", "intent": "pay", "category": "PAYMENT"}
+{"id": 13009, "text": "wanna schedule payments i need assistance", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13018, "text": "id like to scherdule fucking payments where do i do it", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13178, "text": "I have to schedule fucking payments, will you help me?", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13245, "text": "I want to pay manually every month, I'd liek to schedule payments", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13268, "text": "I need assistance scheduling fucking payments", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13673, "text": "I'd  like to schedule transfers i need assistance", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13748, "text": "i got to set up automagic bill pay how do i do it", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13752, "text": "I want to schedule payments, will you help me?", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13755, "text": "i got to schedule payments i neewd help", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 13774, "text": "i have to schedue transfers", "intent": "schedule_payments", "category": "PAYMENT"}
+{"id": 14021, "text": "I got to actrivate call alert, I need assistance", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14135, "text": "ihave to turn on call alert i need help", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14174, "text": "i want help to enable call alert", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14253, "text": "wanna see the calls i missed while my phone was switched off i want assistance turning on call alert", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14351, "text": "I'd like to acitvate voicemail, will you help me?", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14476, "text": "wanna see the aclls i missed while my phone was not available could i turn on call alert", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14547, "text": "I want to enable call alert, will you help me?", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14617, "text": "I gotto activate call management services", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14724, "text": "can i enable call waiting", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 14891, "text": "I'd like to enable call managemkent services, how to do it?", "intent": "activate_call_management_services", "category": "SERVICES"}
+{"id": 15183, "text": "i have to activate a tablet will ya  help me", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15257, "text": "i have got a new cell phone is it possible to activate it", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15279, "text": "id like to activate a phone can i get some help", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15353, "text": "help me activate a phone", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15523, "text": "I bought a new tablet, activte it", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15654, "text": "I have bought a new phone, hpw do I activate it?", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15682, "text": "I bought a new tablet, I want to activate it", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15721, "text": "I'd like to activate an cell phone, where to do it?", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15747, "text": "I have bought a new cell phone, I would like to activatd it", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 15780, "text": "need to activate an cell phone could i get some help", "intent": "activate_phone", "category": "SERVICES"}
+{"id": 16295, "text": "I would like to activate roaming, could I get some help?", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16396, "text": "I'm looking for information about international roaming how can i get it", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16402, "text": "I'd like to activateroaming, help me", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16437, "text": "need to activate international roaming on my mobile phone how do i do it", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16579, "text": "i want help to utrn on international roaming", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16633, "text": "need to turn on international roamiing my cell phone could i get some help", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16664, "text": "i  have to activate roaming how do i do it", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16691, "text": "I would like to know more about international roaming, find some information", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16777, "text": "I would like to turn on roaming on my mobile phone", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 16997, "text": "wann turn on roaming on my phone will uhelp me", "intent": "activate_roaming", "category": "SERVICES"}
+{"id": 17004, "text": "wanna know more about the fucking internet availability in my area can ya find some information", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17044, "text": "I need to check ADSL coverage, where could I do iut?", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17064, "text": "could uhelp me checking adsl availability", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17110, "text": "I have to check fucking fiber agailability in my area, help me", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17302, "text": "id like to know about signal coverage at home how can i get more information", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17327, "text": "information about 5g coverage at home", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17343, "text": "I want to know more about the fucking 5G availability in my area, could you find some information?", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17787, "text": "I got to see 3G availability, how can I do it?", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17817, "text": "I would like to see 4G coverage in my aeea", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 17912, "text": "could uhelp me to see fucking adsl availability at home", "intent": "check_signal_coverage", "category": "SERVICES"}
+{"id": 18003, "text": "I want assistance disabling call management services", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18074, "text": "I'd like to turn off call management services can i get some help", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18102, "text": "can ya ehlp me to disable call waiting", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18103, "text": "I need to turn off call management services, can you help me?", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18218, "text": "need to turnj off call alert can i get some help", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18597, "text": "i want help to deactivate call management services", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18660, "text": "need to dosable call waiting where to do it", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18674, "text": "wanna disable call managemetn services how can i do it", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18809, "text": "is it possible to disable call alert?", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 18830, "text": "wanna deactivate call management services help me", "intent": "deactivate_call_management_services", "category": "SERVICES"}
+{"id": 19041, "text": "need to deactivate a cell phone canuhelp me", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19109, "text": "can uhelp me deativate a tablet", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19167, "text": "i have to deactivate amobile phone could i get some help", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19207, "text": "i have to deactivate a phone i need help", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19216, "text": "wanna deactivate a mobile phone i need assistance", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19300, "text": "can ya help me to deactivate a mobilephone", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19352, "text": "wanna deactivate a tablet  can i get some help", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19441, "text": "need to deactivate a cell phone where could ido it", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19442, "text": "could you help me deactivating a phone?", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 19803, "text": "wanna deactivate a cell phone where to do it", "intent": "deactivate_phone", "category": "SERVICES"}
+{"id": 20145, "text": "I want to set up fiber in my new place, how to do it?", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20146, "text": "I need to install fiber in my home, how can I do it?", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20422, "text": "i got to set up fiber in my home canya help me", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20444, "text": "wanna set up the fucking fiber optic in my home how to do it", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20537, "text": "I need to install internet, where can I do it?", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20667, "text": "I would like to set up the fucking ADSL in my home, could I get some help?", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20874, "text": "would it be possible to set up adsl", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20891, "text": "id like to set up the fucking intenet how do i do it", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20919, "text": "i want assistance installing fiber in my new place", "intent": "install_internet", "category": "SERVICES"}
+{"id": 20942, "text": "wanna install the fucking fiber in my homw can i get some help", "intent": "install_internet", "category": "SERVICES"}
+{"id": 21009, "text": "I need to cancel my fucking internet contracy, how to do it?", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21078, "text": "I watn help to cancel my internet contract", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21396, "text": "wanna cancel my fucking internet plan how to do it", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21462, "text": "I'm constantly losing service, could I terminate my fucking internet contract?", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21479, "text": "wanna cancel my mobile contract can ya help me", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21492, "text": "I have to cancel my fucking internet ocntract, can I get some help?", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21605, "text": "I need to casncel my fucking mobile plan, could you help me?", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21760, "text": "i got to cancel my fucking mobile plan", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21776, "text": "wanna cancel my internet contract could i get sone help", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 21854, "text": "could you help me canceling my mobile contract?", "intent": "cancel_plan", "category": "SUBSCRIPTION"}
+{"id": 22194, "text": "i have to change my fucking cellplan i need assistance", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22414, "text": "I got to modify my fucking mobile contract, could yo help me?", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22422, "text": "how do i modify mmy cell contract", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22502, "text": "wanna modify my internet plan", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22530, "text": "I'd like to modify my mobile plan where can i do it", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22583, "text": "i have to change my fucking internet contract where do i do it", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22662, "text": "wannamodify my fucking internet plan", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22682, "text": "i want  assistance modifying my cell contract", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22807, "text": "wanna moidfy my fucking mobile contract could i get some help", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 22979, "text": "I want to change my mobile plan, how to do it?", "intent": "change_plan", "category": "SUBSCRIPTION"}
+{"id": 23051, "text": "i have to sdwitch to another provider help me", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23066, "text": "could you help me changingt the fucking internet provider?", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23162, "text": "id like to switch to another internetprovider", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23177, "text": "id like to change the provider", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23436, "text": "wanna switch to another fucking mobile service provider will uhelp me", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23595, "text": "I want to change the mobile service providr, could I get some help?", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23708, "text": "need to change the fucking internet provider how to do it", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23797, "text": "I have to change the fucking internet provider, could you help me?", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23952, "text": "I have to switch to naother fucking internet provider, where do I do it?", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 23969, "text": "I ain'thappy with my current fucking provider, could you help me change it?", "intent": "change_provider", "category": "SUBSCRIPTION"}
+{"id": 24007, "text": "I want to see the early termination fees, will you help me?", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24146, "text": "I'd like to see the cancellation fee i need help", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24147, "text": "I want to know about the early termination fees, where do I get more information?", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24275, "text": "can you help me checkingthe early exit fee?", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24292, "text": "can i check the early termnination fees", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24297, "text": "I'm looking for information about the fucking cancellation fedes, I need help", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24515, "text": "I want to see the fucking early exit fees , help me", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24744, "text": "I'd like to check the fucking cancellation fees", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24752, "text": "I'm looking for information about the early exit fees", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 24935, "text": "I'd like information about the cancellation fees", "intent": "check_cancellation_fee", "category": "SUBSCRIPTION"}
+{"id": 25006, "text": "I want a fucking mobile plan, will you help me buy it?", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25021, "text": "im looking for informatiom about a fucking internet contract i need assistance", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25032, "text": "I want to know more about a fucking cell plan, can you find some information?", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25048, "text": "i have to sign pu for a fucking cell plan where could i do it", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25129, "text": "I got to purchase a fucking mobile plan, I need assistanec", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25363, "text": "id like to know about a fucking internet plan how could i get moreinformation", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25494, "text": "ned to purchase a mobile plan how to do it", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25535, "text": "I'd like to sign up for a fucking ecll contract where can i do it", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25560, "text": "I am looking for a cell contraqct", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
+{"id": 25602, "text": "i want a cell contract can upurchase it", "intent": "sign_up_for_plan", "category": "SUBSCRIPTION"}
