@@ -59,6 +59,27 @@ def test_run_retries_failures_and_costs(tmp_path, monkeypatch):
     assert row["latency_ms"] is None and row["sgd_billed"] == round(one / 2, 8)
 
 
+def test_pipeline_run_batch_writes_three_rows_per_message(tmp_path, monkeypatch):
+    import pipeline
+
+    def fake_run(name, requests, oai=None):
+        out = {}
+        for cid, (_, _, _, schema, _) in requests.items():
+            parsed = (schema(intent="pay", confidence=0.9) if schema is pipeline.Classification
+                      else schema(reply="hi"))
+            out[cid] = llm.Result(parsed=parsed, attempts=1, tokens_in=10, latency_ms=None, sgd=0.01)
+            out[cid].billed = 0.005
+        return out
+
+    monkeypatch.setattr(pipeline, "RUNS", tmp_path)
+    monkeypatch.setattr(batch, "run", fake_run)
+    pipeline.run_batch("hard", "flagship")
+    log = [json.loads(l) for l in (tmp_path / "flagship-hard.jsonl").read_text().splitlines()]
+    assert len(log) == 150 and [r["stage"] for r in log[:3]] == [1, 2, 3]
+    assert all(r["latency_ms"] is None for r in log if r["stage"] != 2)
+    assert log[2]["pred"] == "hi" and log[2]["kb"] == pipeline.retrieve("pay")
+
+
 def test_submit_resumes_saved_batch(tmp_path, monkeypatch):
     monkeypatch.setattr(batch, "RUNS", tmp_path)
     (tmp_path / "batch-t-1.id").write_text("saved")
