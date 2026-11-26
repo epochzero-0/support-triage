@@ -4,3 +4,9 @@ arms:
   mid: gpt-6.1-terra
   flagship: gpt-6.2-astra
 judge: gpt-6.2-sol  # outside the three arms, so no arm is scored by itself
+# Picked on dev from runs/small-dev.jsonl by score.pick_threshold; fixed for test and hard, every arm.
+# The policy rule alone gives dev escalation recall 1.00, so the confidence threshold never fires.
+threshold:
+  t: 0.00
+  recall: 1.00
+  precision: 0.88
