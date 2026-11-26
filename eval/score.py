@@ -68,6 +68,12 @@ def resolved(gold: list[str], pred: list[str], escalated: list[bool], reply_scor
     ]
 
 
+def agreement(judge: list[int | None], reference: list[int]) -> tuple[int, int]:
+    """(exact, within one point) counts. An unparsed judge score (None) agrees with nothing."""
+    pairs = [(j, r) for j, r in zip(judge, reference, strict=True) if j is not None]
+    return sum(j == r for j, r in pairs), sum(abs(j - r) <= 1 for j, r in pairs)
+
+
 def pick_threshold(gold: list[str], pred: list[str], confidence: list[float], min_recall: float = 0.95) -> float:
     """Smallest t on a 0.01 grid from 0 to 1.01 that keeps escalation recall >= min_recall.
 

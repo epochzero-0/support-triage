@@ -78,3 +78,8 @@ def test_pick_threshold():
     assert score.pick_threshold(GOLD, PRED, CONF, min_recall=0.75) == 0.0
     # row 4 (gold D, pred R, conf 0.6) is escalated only once t > 0.6
     assert score.pick_threshold(GOLD, PRED, CONF, min_recall=0.95) == pytest.approx(0.61)
+
+
+def test_agreement():
+    # exact: 5/5, 3/3; within one: those two plus 4/5 and 2/1; None and 1/4 miss both
+    assert score.agreement([5, 4, 3, None, 1, 2], [5, 5, 3, 5, 4, 1]) == (2, 4)
