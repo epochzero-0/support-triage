@@ -69,7 +69,42 @@ def render() -> str:
             if (arm, split) in runs:
                 cells = [name, split, *stage_rows(runs[arm, split]), f"`runs/{arm}-{split}.jsonl`"]
                 lines.append("| " + " | ".join(cells) + " |")
+    if ("judge", "reference") in runs:
+        lines += judge_rows(runs["judge", "reference"])
     return "\n".join(lines) + "\n"
+
+
+def judge_rows(log: list[dict]) -> list[str]:
+    """Judge against the 30 reference scores: agreement counts, then a reference x judge count table."""
+    from llm import pipeline_config
+
+    judge, ref = [r["pred"] for r in log], [r["gold"] for r in log]
+    exact, within = score.agreement(judge, ref)
+    n = len(log)
+    rubrics = {r["rubric"] for r in log}
+    assert len(rubrics) == 1, f"judge log mixes rubrics {rubrics}"
+    lines = [
+        "",
+        "## Stage 3: the judge",
+        "",
+        f"`{pipeline_config()['judge']}` scores each reply 1 to 5 against `eval/rubric.md`. It was checked on {n}",
+        "small-tier test replies whose reference scores were written by Claude Sonnet and reviewed by the author",
+        "(`eval/hand_scores.csv`). Reply scores count only if within-one agreement is 70% or more.",
+        "",
+        "| Replies | Exact | Within one | Unparsed | Rubric (sha256) | Run log |",
+        "|---|---|---|---|---|---|",
+        f"| {n} | {exact}/{n} ({exact / n:.0%}) | {within}/{n} ({within / n:.0%}) | "
+        f"{sum(j is None for j in judge)} | `{rubrics.pop()}` | `runs/judge-reference.jsonl` |",
+        "",
+        "Rows are the reference score, columns the judge's.",
+        "",
+        "| Reference | 1 | 2 | 3 | 4 | 5 |",
+        "|---|---|---|---|---|---|",
+    ]
+    for g in range(1, 6):
+        cells = [str(sum(1 for j, r in zip(judge, ref) if r == g and j == p)) for p in range(1, 6)]
+        lines.append(f"| {g} | " + " | ".join(cells) + " |")
+    return lines
 
 
 def main() -> None:

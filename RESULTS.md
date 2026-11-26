@@ -11,3 +11,23 @@ value that keeps escalation recall at 0.95 or more, then fixed for test and the 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Keyword rule | test | 520 | 94.0% | 0.939 | 98.3% | 0.98 | 1.00 | 11.3% | 0.00 | `runs/keyword-test.jsonl` |
 | Keyword rule | hard | 50 | 46.0% | 0.421 | 33.3% | 0.39 | 0.78 | 18.0% | 0.00 | `runs/keyword-hard.jsonl` |
+
+## Stage 3: the judge
+
+`gpt-6.2-sol` scores each reply 1 to 5 against `eval/rubric.md`. It was checked on 30
+small-tier test replies whose reference scores were written by Claude Sonnet and reviewed by the author
+(`eval/hand_scores.csv`). Reply scores count only if within-one agreement is 70% or more.
+
+| Replies | Exact | Within one | Unparsed | Rubric (sha256) | Run log |
+|---|---|---|---|---|---|
+| 30 | 23/30 (77%) | 30/30 (100%) | 0 | `ae478fd309eb` | `runs/judge-reference.jsonl` |
+
+Rows are the reference score, columns the judge's.
+
+| Reference | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 1 | 2 | 0 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 2 | 0 | 0 |
+| 4 | 0 | 0 | 0 | 2 | 2 |
+| 5 | 0 | 0 | 0 | 5 | 17 |
