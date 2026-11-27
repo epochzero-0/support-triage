@@ -4,6 +4,7 @@ python pipeline.py --split dev            run every dev message, append to runs/
 python pipeline.py --split dev --one      run the first dev message (or --id N) only and print its trace URL
 python pipeline.py --split dev --pick-t   pick t from runs/<arm>-dev.jsonl, print it with its recall
 python pipeline.py --split test --arm flagship --batch   the same stages through the Batch API, half price, no latency
+python pipeline.py --split test --arm mid --tag fix      the mid model, logged as arm mid-fix to runs/mid-fix-test.jsonl
 
 Stage 1 classifies into the 26 intents. Stage 2 escalates a policy intent, a parse failure or a confidence below t.
 Stage 3 writes a reply from the KB entries kb/intent_map.json gives for the predicted intent. Every message gets one
@@ -94,14 +95,14 @@ def trace_usage(gen, res: llm.Result) -> None:
                metadata={"attempts": res.attempts, "latency_ms": round(res.latency_ms), "sgd": res.sgd})
 
 
-def triage(row: dict, arm: str, split: str, t: float, lf) -> list[dict]:
-    """One message through the three stages. Returns its three run-log rows."""
+def triage(row: dict, arm: str, split: str, t: float, lf, name: str | None = None) -> list[dict]:
+    """One message through the three stages. Returns its three run-log rows, labelled `name` (default the arm)."""
     from langfuse import propagate_attributes
 
-    model = llm.pipeline_config()["arms"][arm]
-    ids = dict(id=row["id"], arm=arm, split=split)
+    model, name = llm.pipeline_config()["arms"][arm], name or arm
+    ids = dict(id=row["id"], arm=name, split=split)
     with lf.start_as_current_observation(name="triage", input=row["text"]) as root, \
-            propagate_attributes(trace_name="triage", session_id=f"{arm}-{split}", tags=[arm, split],
+            propagate_attributes(trace_name="triage", session_id=f"{name}-{split}", tags=[name, split],
                                  metadata={"id": str(row["id"]), "gold": row["intent"]}):
         with lf.start_as_current_observation(name="stage1-classify", as_type="generation", model=model,
                                              input=row["text"]) as gen:
@@ -139,20 +140,20 @@ def triage(row: dict, arm: str, split: str, t: float, lf) -> list[dict]:
     ]
 
 
-def run(split: str, arm: str, one: bool, id: int | None = None) -> None:
+def run(split: str, arm: str, one: bool, id: int | None = None, name: str | None = None) -> None:
     from langfuse import get_client
 
     llm.client()  # loads .env, which holds the Langfuse keys too
     lf = get_client()
     rows = read_jsonl(DATA / f"{split}.jsonl")
-    out = RUNS / f"{arm}-{split}.jsonl"
+    out = RUNS / f"{name or arm}-{split}.jsonl"
     done = {json.loads(l)["id"] for l in out.read_text(encoding="utf-8").splitlines()} if out.exists() else set()
     todo = [next(r for r in rows if id in (None, r["id"]))] if one else [r for r in rows if r["id"] not in done]
     t = threshold()
     RUNS.mkdir(exist_ok=True)
     with open(os.devnull if one else out, "a", encoding="utf-8", newline="\n") as f:  # --one logs nothing
         for i, r in enumerate(todo, 1):
-            log = triage(r, arm, split, t, lf)
+            log = triage(r, arm, split, t, lf, name)
             if not one:
                 f.writelines(json.dumps(x) + "\n" for x in log)
                 f.flush()
@@ -165,14 +166,14 @@ def run(split: str, arm: str, one: bool, id: int | None = None) -> None:
     lf.flush()
 
 
-def run_batch(split: str, arm: str) -> None:
+def run_batch(split: str, arm: str, name: str | None = None) -> None:
     """The three stages through the Batch API: stage 1 for every message, then stage 3 for those not escalated.
     Same rows as run(), with latency None and sgd_billed added; no Langfuse traces. Writes the whole log at the end."""
     import batch
 
+    model, t, arm = llm.pipeline_config()["arms"][arm], threshold(), name or arm
     out = RUNS / f"{arm}-{split}.jsonl"
     assert not out.exists(), f"{out} exists; a batch run writes the whole log at once"
-    model, t = llm.pipeline_config()["arms"][arm], threshold()
     rows = read_jsonl(DATA / f"{split}.jsonl")
     r1 = batch.run(f"{arm}-{split}-s1", {str(r["id"]): (model, classify_instructions(), r["text"], Classification,
                                                        {"breakpoint": True, "prompt_cache_key": "stage1"})
@@ -222,13 +223,15 @@ def main() -> None:
     ap.add_argument("--id", type=int, help="with --one: the message to run, instead of the first")
     ap.add_argument("--pick-t", action="store_true")
     ap.add_argument("--batch", action="store_true", help="run through the Batch API at half price; no latency")
+    ap.add_argument("--tag", help="label the run <arm>-<tag> in its rows and log name, e.g. fix -> runs/mid-fix-test.jsonl")
     a = ap.parse_args()
+    name = f"{a.arm}-{a.tag}" if a.tag else None
     if a.pick_t:
-        pick_t(a.split, a.arm)
+        pick_t(a.split, name or a.arm)
     elif a.batch:
-        run_batch(a.split, a.arm)
+        run_batch(a.split, a.arm, name)
     else:
-        run(a.split, a.arm, a.one, a.id)
+        run(a.split, a.arm, a.one, a.id, name)
 
 
 if __name__ == "__main__":
