@@ -52,7 +52,7 @@ def test_cost_on_known_token_counts():
 def test_every_configured_model_has_a_price():
     cfg = llm.pipeline_config()
     for model in [*cfg["arms"].values(), cfg["judge"]]:
-        assert set(llm.prices()["usd_per_1m_tokens"][model]) == {"input", "cached_input", "output"}
+        assert set(llm.prices()["usd_per_1m_tokens"][model]) == {"input", "cached_input", "cache_write", "output"}
 
 
 def test_first_try_parses():

@@ -19,8 +19,9 @@ RUNS = Path(__file__).parent / "runs"
 POLL_S = 60
 
 
-def body(model: str, instructions: str, message: str, schema: type[pydantic.BaseModel], **kwargs) -> dict:
-    return {"model": model, "instructions": instructions, "input": message,
+def body(model: str, instructions: str, message: str, schema: type[pydantic.BaseModel], breakpoint: bool = False,
+         **kwargs) -> dict:
+    return {"model": model, **llm.request_args(instructions, message, breakpoint),
             "text": {"format": type_to_text_format_param(schema)}, **kwargs}
 
 
@@ -94,12 +95,12 @@ def run(name: str, requests: dict[str, tuple], oai=None) -> dict[str, llm.Result
             resp = got.get(cid)
             if resp is None:
                 continue
-            u = resp["usage"]
-            cached = (u.get("input_tokens_details") or {}).get("cached_tokens", 0)
-            r.tokens_in += u["input_tokens"]
+            tin, cached, written, tout = llm.usage_tokens(resp["usage"])
+            r.tokens_in += tin
             r.tokens_cached += cached
-            r.tokens_out += u["output_tokens"]
-            r.sgd += llm.cost_sgd(requests[cid][0], u["input_tokens"], cached, u["output_tokens"])
+            r.tokens_written += written
+            r.tokens_out += tout
+            r.sgd += llm.cost_sgd(requests[cid][0], tin, cached, tout, written)
             r.parsed = parse(resp, requests[cid][3])
         todo = [cid for cid in todo if res[cid].parsed is None]
     for r in res.values():

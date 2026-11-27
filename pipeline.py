@@ -105,7 +105,8 @@ def triage(row: dict, arm: str, split: str, t: float, lf) -> list[dict]:
                                  metadata={"id": str(row["id"]), "gold": row["intent"]}):
         with lf.start_as_current_observation(name="stage1-classify", as_type="generation", model=model,
                                              input=row["text"]) as gen:
-            r1 = llm.call(model, classify_instructions(), row["text"], Classification, prompt_cache_key="stage1")
+            r1 = llm.call(model, classify_instructions(), row["text"], Classification, breakpoint=True,
+                          prompt_cache_key="stage1")
             pred = r1.parsed.intent if r1.parsed else None
             conf = r1.parsed.confidence if r1.parsed else 0.0
             gen.update(output={"intent": pred, "confidence": conf})
@@ -174,7 +175,8 @@ def run_batch(split: str, arm: str) -> None:
     model, t = llm.pipeline_config()["arms"][arm], threshold()
     rows = read_jsonl(DATA / f"{split}.jsonl")
     r1 = batch.run(f"{arm}-{split}-s1", {str(r["id"]): (model, classify_instructions(), r["text"], Classification,
-                                                       {"prompt_cache_key": "stage1"}) for r in rows})
+                                                       {"breakpoint": True, "prompt_cache_key": "stage1"})
+                                     for r in rows})
     pred = {k: (v.parsed.intent, v.parsed.confidence) if v.parsed else (None, 0.0) for k, v in r1.items()}
     esc = {k: score.escalate(p, c, t) for k, (p, c) in pred.items()}
     r3 = batch.run(f"{arm}-{split}-s3", {str(r["id"]): (model, reply_instructions(),

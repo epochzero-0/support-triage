@@ -101,6 +101,16 @@ def test_judge_run_scores_replies_only(tmp_path, monkeypatch):
     assert (tmp_path / "runs" / "judge-small-hard.jsonl").exists()
 
 
+def test_cache_write_priced_and_breakpoint_body():
+    # astra: 100 plain input, 1000 cached, 500 written, 10 out
+    usd = (100 * 8.00 + 1000 * 0.40 + 500 * 10.00 + 10 * 40.00) / 1e6
+    assert abs(llm.cost_sgd("gpt-6.2-astra", 1600, 1000, 10, 500) - usd * 1.29089) < 1e-12
+    b = batch.body("m", "INST", "msg", Verdict, breakpoint=True)
+    assert "instructions" not in b and b["input"][0]["content"][0]["prompt_cache_breakpoint"] == {"mode": "explicit"}
+    assert b["input"][1] == {"role": "user", "content": "msg"}
+    assert batch.body("m", "INST", "msg", Verdict)["instructions"] == "INST"
+
+
 def test_submit_resumes_saved_batch(tmp_path, monkeypatch):
     monkeypatch.setattr(batch, "RUNS", tmp_path)
     (tmp_path / "batch-t-1.id").write_text("saved")

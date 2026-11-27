@@ -4,11 +4,13 @@
 # standard rates, so a promo bills below them.
 retrieved: 2026-11-27
 source: https://developers.openai.com/api/docs/pricing
+# cache_write is the 30-minute cache-write rate, billed instead of input on the tokens a request writes to the cache.
+# Rows logged before it was added price written tokens at the input rate.
 usd_per_1m_tokens:
-  gpt-6-luna:    {input: 0.10, cached_input: 0.01, output: 0.50}
-  gpt-6.1-terra: {input: 1.00, cached_input: 0.05, output: 5.00}
-  gpt-6.2-sol:   {input: 2.00, cached_input: 0.10, output: 10.00}
-  gpt-6.2-astra: {input: 8.00, cached_input: 0.40, output: 40.00}
+  gpt-6-luna:    {input: 0.10, cached_input: 0.01, cache_write: 0.125, output: 0.50}
+  gpt-6.1-terra: {input: 1.00, cached_input: 0.05, cache_write: 1.25, output: 5.00}
+  gpt-6.2-sol:   {input: 2.00, cached_input: 0.10, cache_write: 2.50, output: 10.00}
+  gpt-6.2-astra: {input: 8.00, cached_input: 0.40, cache_write: 10.00, output: 40.00}
 
 # The Batch API bills every rate above at half, for all four models (same page, same date). Run logs keep the
 # standard-rate cost in `sgd` so arms compare; a batch row also carries `sgd_billed`.

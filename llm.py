@@ -38,12 +38,39 @@ def client() -> openai.OpenAI:
     return openai.OpenAI(max_retries=3, timeout=60)
 
 
-def cost_sgd(model: str, tokens_in: int, tokens_cached: int, tokens_out: int) -> float:
-    """tokens_in includes the cached tokens, as OpenAI reports it; reasoning tokens are inside tokens_out."""
+def cost_sgd(model: str, tokens_in: int, tokens_cached: int, tokens_out: int, tokens_written: int = 0) -> float:
+    """tokens_in includes the cached and written tokens, as OpenAI reports it; reasoning tokens are inside
+    tokens_out."""
     p = prices()["usd_per_1m_tokens"][model]
-    usd = ((tokens_in - tokens_cached) * p["input"] + tokens_cached * p["cached_input"]
-           + tokens_out * p["output"]) / 1e6
+    usd = ((tokens_in - tokens_cached - tokens_written) * p["input"] + tokens_cached * p["cached_input"]
+           + tokens_written * p["cache_write"] + tokens_out * p["output"]) / 1e6
     return usd * prices()["usd_to_sgd"]["rate"]
+
+
+def request_args(instructions: str, message: str, breakpoint: bool) -> dict:
+    """The fixed instructions, then the message. With breakpoint, the instructions go in as a developer message
+    ending in an explicit cache breakpoint: gpt-6.2-astra's implicit breakpoint sits at the end of the request, after
+    the message, so without one it caches nothing."""
+    if not breakpoint:
+        return {"instructions": instructions, "input": message}
+    return {"input": [{"role": "developer", "content": [{"type": "input_text", "text": instructions,
+                                                         "prompt_cache_breakpoint": {"mode": "explicit"}}]},
+                      {"role": "user", "content": message}]}
+
+
+def _as_dict(u) -> dict:
+    if hasattr(u, "model_dump"):
+        return u.model_dump()
+    d = dict(vars(u))
+    det = d.get("input_tokens_details")
+    d["input_tokens_details"] = dict(vars(det)) if det is not None else None
+    return d
+
+
+def usage_tokens(u: dict) -> tuple[int, int, int, int]:
+    """(in, cached, written, out) from a usage dict."""
+    d = u.get("input_tokens_details") or {}
+    return u["input_tokens"], d.get("cached_tokens") or 0, d.get("cache_write_tokens") or 0, u["output_tokens"]
 
 
 @dataclass
@@ -52,13 +79,14 @@ class Result:
     attempts: int
     tokens_in: int = 0
     tokens_cached: int = 0
+    tokens_written: int = 0
     tokens_out: int = 0
     latency_ms: float = 0.0
     sgd: float = 0.0
 
 
 def call(model: str, instructions: str, message: str, schema: type[pydantic.BaseModel],
-         oai: openai.OpenAI | None = None, **kwargs) -> Result:
+         oai: openai.OpenAI | None = None, breakpoint: bool = False, **kwargs) -> Result:
     """Ask `model` for a `schema` object. The fixed `instructions` go first so they're a cacheable prefix."""
     oai = oai or client()
     res = Result(parsed=None, attempts=0)
@@ -66,18 +94,18 @@ def call(model: str, instructions: str, message: str, schema: type[pydantic.Base
         res.attempts += 1
         start = time.perf_counter()
         try:
-            resp = oai.responses.parse(model=model, instructions=instructions, input=message, text_format=schema,
-                                       **kwargs)
+            resp = oai.responses.parse(model=model, text_format=schema,
+                                       **request_args(instructions, message, breakpoint), **kwargs)
         except PARSE_ERRORS:
             res.latency_ms += (time.perf_counter() - start) * 1000
             continue  # no usage comes back with a raised parse error, so this attempt's tokens go unlogged
         res.latency_ms += (time.perf_counter() - start) * 1000
-        u = resp.usage
-        cached = u.input_tokens_details.cached_tokens if u.input_tokens_details else 0
-        res.tokens_in += u.input_tokens
+        tin, cached, written, tout = usage_tokens(_as_dict(resp.usage))
+        res.tokens_in += tin
         res.tokens_cached += cached
-        res.tokens_out += u.output_tokens
-        res.sgd += cost_sgd(model, u.input_tokens, cached, u.output_tokens)
+        res.tokens_written += written
+        res.tokens_out += tout
+        res.sgd += cost_sgd(model, tin, cached, tout, written)
         if resp.output_parsed is not None:
             res.parsed = resp.output_parsed
             break
@@ -90,5 +118,5 @@ def log_row(res: Result, *, id, arm: str, split: str, stage: int, pred, gold, **
     billed = {"sgd_billed": round(res.billed, 8)} if hasattr(res, "billed") else {}
     return {"id": id, "arm": arm, "split": split, "stage": stage, "pred": pred, "gold": gold,
             "latency_ms": None if res.latency_ms is None else round(res.latency_ms, 1), "tokens_in": res.tokens_in,
-            "tokens_cached": res.tokens_cached, "tokens_out": res.tokens_out, "sgd": round(res.sgd, 8),
+            "tokens_cached": res.tokens_cached, "tokens_written": res.tokens_written, "tokens_out": res.tokens_out, "sgd": round(res.sgd, 8),
             "attempts": res.attempts, **billed, **extra}
