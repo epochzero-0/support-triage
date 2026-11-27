@@ -68,6 +68,15 @@ def resolved(gold: list[str], pred: list[str], escalated: list[bool], reply_scor
     ]
 
 
+def lost_at(gold: list[str], pred: list[str], escalated: list[bool], reply_score: list[int | None]) -> list[int | None]:
+    """The stage each message is lost at: 1 intent wrong, 2 escalated, 3 reply under 4; 0 resolved. A policy-intent
+    message belongs with a person, so it can't be resolved and gets None."""
+    return [
+        None if g in POLICY else 1 if p != g else 2 if e else 3 if s is None or s < 4 else 0
+        for g, p, e, s in zip(gold, pred, escalated, reply_score, strict=True)
+    ]
+
+
 def agreement(judge: list[int | None], reference: list[int]) -> tuple[int, int]:
     """(exact, within one point) counts. An unparsed judge score (None) agrees with nothing."""
     pairs = [(j, r) for j, r in zip(judge, reference, strict=True) if j is not None]

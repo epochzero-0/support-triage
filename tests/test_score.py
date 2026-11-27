@@ -73,6 +73,15 @@ def test_resolved():
     assert score.resolved(GOLD, PRED, esc, replies) == [False] * 4 + [True] + [False] * 5
 
 
+def test_lost_at():
+    gold = ["pay", "pay", "pay", "pay", "pay", "dispute_invoice"]
+    pred = ["pay", "invoices", "pay", "pay", "pay", "dispute_invoice"]
+    esc = [False, False, True, False, False, True]
+    replies = [5, 5, None, 3, None, None]
+    # resolved; wrong intent; right but escalated; reply 3; reply unparsed; policy gold, never resolvable
+    assert score.lost_at(gold, pred, esc, replies) == [0, 1, 2, 3, 3, None]
+
+
 def test_pick_threshold():
     # recall 3/4 from the policy rule alone, so t = 0 passes 0.75
     assert score.pick_threshold(GOLD, PRED, CONF, min_recall=0.75) == 0.0
