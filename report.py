@@ -154,8 +154,8 @@ def fix_rows(runs) -> list[str]:
     before, after = FIX["before"], FIX["after"]
     if (after, "test") not in runs or judge_scores(runs, after, "test") is None:
         return []
-    head = ["Run", "Set", "Lost at stage 1", "Lost at stage 2", "Lost at stage 3", "Reply ≥4", "Resolved",
-            "p50 / p95 ms", "S$ / 1k msgs", "Run log"]
+    head = ["Run", "Set", "Lost at stage 1", "Lost at stage 2", "Lost at stage 3", "Esc. recall", "% escalated",
+            "Reply ≥4", "Resolved", "p50 / p95 ms", "S$ / 1k msgs", "Run log"]
     lines = [
         "",
         "## The fix: one change to the picked arm",
@@ -178,10 +178,10 @@ def fix_rows(runs) -> list[str]:
             esc = {r["id"]: r["pred"] for r in log if r["stage"] == 2}
             lost = score.lost_at([r["gold"] for r in s1], [r["pred"] for r in s1], [esc[r["id"]] for r in s1],
                                  [scores.get(r["id"]) for r in s1])
-            o = outcomes(log, scores)
+            o, s = outcomes(log, scores), stage_rows(log)
             res[arm, split] = o["resolved"]
             lat = f"{o['lat'][0]:,.0f} / {o['lat'][1]:,.0f}" if o["lat"] else "–"
-            cells = [label, split, *(str(lost.count(k)) for k in (1, 2, 3)), f"{o['reply4']:.1%}",
+            cells = [label, split, *(str(lost.count(k)) for k in (1, 2, 3)), s[4], s[6], f"{o['reply4']:.1%}",
                      f"{o['resolved']:.1%}", lat, f"{o['per1k']:.2f}", f"`runs/{arm}-{split}.jsonl`"]
             lines.append("| " + " | ".join(cells) + " |")
     b, a = res[before, "test"], res[after, "test"]

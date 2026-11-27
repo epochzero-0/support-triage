@@ -30,12 +30,12 @@ first stage that fails it: stage 1 picks the wrong intent, stage 2 escalates it 
 reply scores under 4.
 Change: `kb/contact-us.md`, which says how to reach a person, joins every intent's KB entries. It targets stage 3.
 
-| Run | Set | Lost at stage 1 | Lost at stage 2 | Lost at stage 3 | Reply ≥4 | Resolved | p50 / p95 ms | S$ / 1k msgs | Run log |
-|---|---|---|---|---|---|---|---|---|---|
-| Mid tier, Phase 5 | test | 1 | 0 | 46 | 90.0% | 79.4% | 6,855 / 9,132 | 1.85 | `runs/mid-test.jsonl` |
-| Mid tier + fix | test | 1 | 0 | 3 | 99.3% | 87.7% | 6,955 / 9,004 | 2.14 | `runs/mid-fix-test.jsonl` |
-| Mid tier, Phase 5 | hard | 1 | 0 | 3 | 90.3% | 56.0% | 6,302 / 9,380 | 1.48 | `runs/mid-hard.jsonl` |
-| Mid tier + fix | hard | 1 | 0 | 0 | 100.0% | 62.0% | 6,210 / 9,351 | 1.64 | `runs/mid-fix-hard.jsonl` |
+| Run | Set | Lost at stage 1 | Lost at stage 2 | Lost at stage 3 | Esc. recall | % escalated | Reply ≥4 | Resolved | p50 / p95 ms | S$ / 1k msgs | Run log |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mid tier, Phase 5 | test | 1 | 0 | 46 | 1.00 | 11.5% | 90.0% | 79.4% | 6,855 / 9,132 | 1.85 | `runs/mid-test.jsonl` |
+| Mid tier + fix | test | 1 | 0 | 3 | 1.00 | 11.5% | 99.3% | 87.7% | 6,955 / 9,004 | 2.14 | `runs/mid-fix-test.jsonl` |
+| Mid tier, Phase 5 | hard | 1 | 0 | 3 | 1.00 | 38.0% | 90.3% | 56.0% | 6,302 / 9,380 | 1.48 | `runs/mid-hard.jsonl` |
+| Mid tier + fix | hard | 1 | 0 | 0 | 1.00 | 38.0% | 100.0% | 62.0% | 6,210 / 9,351 | 1.64 | `runs/mid-fix-hard.jsonl` |
 
 Resolved on test goes from 79.4% to 87.7% (+8.3 points), on the hard set from 56.0% to 62.0%. It helped on test, so the change stays.
 
