@@ -3,6 +3,7 @@ CLAUDE.md
 .claude/
 BUILD.md
 PROGRESS.md
+story.md
 
 # secrets
 .env
