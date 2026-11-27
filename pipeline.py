@@ -6,7 +6,7 @@ python pipeline.py --split dev --pick-t   pick t from runs/<arm>-dev.jsonl, prin
 python pipeline.py --split test --arm flagship --batch   the same stages through the Batch API, half price, no latency
 python pipeline.py --split test --arm mid --tag fix      the mid model, logged as arm mid-fix to runs/mid-fix-test.jsonl
 
-Stage 1 classifies into the 26 intents. Stage 2 escalates a policy intent, a parse failure or a confidence below t.
+pii.mask runs on every message before it reaches a model or Langfuse. Stage 1 classifies into the 26 intents. Stage 2 escalates a policy intent, a parse failure or a confidence below t.
 Stage 3 writes a reply from the KB entries kb/intent_map.json gives for the predicted intent. Every message gets one
 row per stage; an escalated message's stage 3 row has reply None and zero tokens. t comes from config/pipeline.yaml
 (0 if unset), so a dev run made before t is picked writes replies for every non-policy message.
@@ -25,6 +25,7 @@ import pydantic
 import yaml
 
 import llm
+import pii
 from data import DATA, SEED, read_jsonl
 from eval import score
 
@@ -101,12 +102,13 @@ def triage(row: dict, arm: str, split: str, t: float, lf, name: str | None = Non
 
     model, name = llm.pipeline_config()["arms"][arm], name or arm
     ids = dict(id=row["id"], arm=name, split=split)
-    with lf.start_as_current_observation(name="triage", input=row["text"]) as root, \
+    text = pii.mask(row["text"])
+    with lf.start_as_current_observation(name="triage", input=text) as root, \
             propagate_attributes(trace_name="triage", session_id=f"{name}-{split}", tags=[name, split],
                                  metadata={"id": str(row["id"]), "gold": row["intent"]}):
         with lf.start_as_current_observation(name="stage1-classify", as_type="generation", model=model,
-                                             input=row["text"]) as gen:
-            r1 = llm.call(model, classify_instructions(), row["text"], Classification, breakpoint=True,
+                                             input=text) as gen:
+            r1 = llm.call(model, classify_instructions(), text, Classification, breakpoint=True,
                           prompt_cache_key="stage1")
             pred = r1.parsed.intent if r1.parsed else None
             conf = r1.parsed.confidence if r1.parsed else 0.0
@@ -125,7 +127,7 @@ def triage(row: dict, arm: str, split: str, t: float, lf, name: str | None = Non
                 r3, reply = llm.Result(parsed=None, attempts=0), None
                 gen.update(output="escalated, no reply")
             else:
-                r3 = llm.call(model, reply_instructions(), reply_input(row["text"], entries), Reply)
+                r3 = llm.call(model, reply_instructions(), reply_input(text, entries), Reply)
                 reply = r3.parsed.reply if r3.parsed else None
                 gen.update(output=reply)
                 trace_usage(gen, r3)
@@ -174,7 +176,7 @@ def run_batch(split: str, arm: str, name: str | None = None) -> None:
     model, t, arm = llm.pipeline_config()["arms"][arm], threshold(), name or arm
     out = RUNS / f"{arm}-{split}.jsonl"
     assert not out.exists(), f"{out} exists; a batch run writes the whole log at once"
-    rows = read_jsonl(DATA / f"{split}.jsonl")
+    rows = [{**r, "text": pii.mask(r["text"])} for r in read_jsonl(DATA / f"{split}.jsonl")]
     r1 = batch.run(f"{arm}-{split}-s1", {str(r["id"]): (model, classify_instructions(), r["text"], Classification,
                                                        {"breakpoint": True, "prompt_cache_key": "stage1"})
                                      for r in rows})

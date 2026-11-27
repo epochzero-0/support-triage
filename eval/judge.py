@@ -3,7 +3,7 @@
 python -m eval.judge    judge the 30 reference-scored replies in eval/hand_scores.csv into runs/judge-reference.jsonl
 python -m eval.judge --run small-test    judge every reply in runs/small-test.jsonl into runs/judge-small-test.jsonl
 
-The judge sees the customer message, the KB entries the reply was written from, and the reply. Calls run on parallel
+The judge sees the customer message (masked by pii.mask, as the pipeline saw it), the KB entries the reply was written from, and the reply. Calls run on parallel
 workers; BUILD.md sets no latency rule for the judge. The log is rewritten on every run, so after a rubric rewrite it
 holds the re-judged scores only, each row tagged with the rubric's hash.
 """
@@ -19,6 +19,7 @@ from typing import Literal
 import pydantic
 
 import llm
+import pii
 
 ROOT = Path(__file__).parent.parent
 RUBRIC = ROOT / "eval" / "rubric.md"
@@ -48,7 +49,7 @@ def rubric_hash() -> str:
 
 def judge_input(message: str, entries: list[str], reply: str) -> str:
     kb = "\n\n".join(f"<entry name=\"{e}\">\n{(KB / e).read_text(encoding='utf-8').strip()}\n</entry>" for e in entries)
-    return f"Knowledge base entries:\n\n{kb}\n\nCustomer message:\n{message}\n\nReply:\n{reply}"
+    return f"Knowledge base entries:\n\n{kb}\n\nCustomer message:\n{pii.mask(message)}\n\nReply:\n{reply}"
 
 
 def judge(message: str, entries: list[str], reply: str, oai=None) -> llm.Result:
