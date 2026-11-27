@@ -137,8 +137,7 @@ def pick(out: dict, models: dict) -> list[str]:
         f"**Pick: {ARMS[chosen].lower()}, `{models[chosen]}`.** It is the cheapest arm whose resolved share is within "
         f"{MARGIN * 100:.0f} points of the best ({ARMS[best].lower()}, {out[best]['resolved']:.1%}), the margin `PROBLEM.md` sets.",
         f"It resolves {out[chosen]['resolved']:.1%} at S${out[chosen]['per1k']:.2f} per 1,000 messages: "
-        f"{ratio:.1f}x cheaper than the flagship (S${flag['per1k']:.2f}), at {gap:+.1f} points of resolved share "
-        f"({flag['resolved']:.1%} for the flagship).",
+        f"{ratio:.1f}x cheaper than the flagship (S${flag['per1k']:.2f}), at {gap:+.1f} points of resolved share.",
     ]
 
 
@@ -155,9 +154,9 @@ def budget(runs) -> list[str]:
         "",
         "## Spend",
         "",
-        "Logged is what the run logs record at the rate billed: the Batch API's half rate for batch rows",
-        "(`sgd_billed`), the standard rate otherwise. The estimate was made before the Phase 5 runs from the small",
-        "tier's test-run token counts and `config/prices.yaml`. Single test calls made outside a run are not logged.",
+        "Logged spend is summed from the run logs at the rate billed: half rate for Batch API rows (`sgd_billed`),",
+        "standard rate otherwise. The estimate was made before the Phase 5 runs from the small tier's test-run token",
+        "counts and `config/prices.yaml`. Single test calls made outside a run are not logged (an estimated US$0.10).",
         "",
         "| Run | Estimate, US$ | Logged, US$ | Logged, S$ |",
         "|---|---|---|---|",
@@ -169,15 +168,16 @@ def budget(runs) -> list[str]:
             tot["judge"] += billed
         elif billed:
             tot[f"{arm}-{split}"] = billed
-    total = 0.0
     for key, sgd in tot.items():
         if not sgd and key not in ESTIMATE_USD:
             continue
         est = ESTIMATE_USD.get(key)
-        name = "judge, every reply" if key == "judge" else key
+        name = "judge, every Phase 5 reply" if key == "judge" else key
         lines.append(f"| {name} | {f'{est:.2f}' if est is not None else '–'} | {sgd / rate:.2f} | {sgd:.2f} |")
-        total += sgd
-    lines.append(f"| total | {sum(ESTIMATE_USD.values()):.2f} (Phase 5 runs) | {total / rate:.2f} | {total:.2f} |")
+    p5 = sum(tot.get(k, 0.0) for k in ESTIMATE_USD)
+    total = sum(tot.values())
+    lines.append(f"| Phase 5 runs | {sum(ESTIMATE_USD.values()):.2f} | {p5 / rate:.2f} | {p5:.2f} |")
+    lines.append(f"| every logged run | – | {total / rate:.2f} | {total:.2f} |")
     return lines
 
 
