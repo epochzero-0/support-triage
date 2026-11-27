@@ -39,6 +39,19 @@ Change: `kb/contact-us.md`, which says how to reach a person, joins every intent
 
 Resolved on test goes from 79.4% to 87.7% (+8.3 points), on the hard set from 56.0% to 62.0%. It helped on test, so the change stays.
 
+## PII masking
+
+`pii.py` replaces NRIC/FIN numbers, phone numbers, emails and card numbers with a tag before a message reaches
+a model or a trace. It changes 0 of the 50 hard-set messages.
+
+| Run | Intent acc | % escalated | Reply ≥4 | Resolved | S$ / 1k msgs | Run log |
+|---|---|---|---|---|---|---|
+| Mid tier + fix | 98.0% | 38.0% | 100.0% | 62.0% | 1.64 | `runs/mid-fix-hard.jsonl` |
+| Mid tier + fix, masked | 100.0% | 36.0% | 96.9% | 62.0% | 1.59 | `runs/mid-mask-hard.jsonl` |
+
+Resolved goes from 62.0% to 62.0% (+0.0 points). No message changed, so any gap is run-to-run
+variation on identical input, not a cost of masking. hard-17 resolved only in the masked run, hard-44 only in the unmasked one.
+
 ## Stage 1 and 2: classify and escalate
 
 *t* is the confidence threshold below which a message goes to a person. It is picked on dev as the lowest
@@ -87,15 +100,18 @@ standard rate otherwise. Each phase's estimate was made before its runs from ear
 | flagship-hard | 0.49 | 0.95 | 1.23 |
 | flagship-test | 3.06 | 2.41 | 3.11 |
 | judge, mid-fix | 0.88 | 0.90 | 1.16 |
+| judge, mid-mask | 0.07 | 0.06 | 0.08 |
 | judge-reference | – | 0.09 | 0.12 |
 | mid-hard | 0.06 | 0.06 | 0.07 |
 | mid-test | 0.76 | 0.74 | 0.96 |
 | mid-fix-dev | 0.21 | 0.22 | 0.28 |
 | mid-fix-hard | 0.07 | 0.06 | 0.08 |
 | mid-fix-test | 0.85 | 0.86 | 1.11 |
+| mid-mask-hard | 0.06 | 0.06 | 0.08 |
 | small-dev | – | 0.04 | 0.05 |
 | small-hard | 0.01 | 0.01 | 0.01 |
 | small-test | – | 0.08 | 0.10 |
 | Phase 5 runs | 6.71 | 6.47 | 8.35 |
 | Phase 6 runs | 2.01 | 2.04 | 2.64 |
-| every logged run | – | 8.73 | 11.26 |
+| Phase 7 runs | 0.13 | 0.12 | 0.15 |
+| every logged run | – | 8.85 | 11.42 |

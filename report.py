@@ -27,6 +27,9 @@ FIX = {"before": "mid", "after": "mid-fix", "stage": 3,
        "change": "`kb/contact-us.md`, which says how to reach a person, joins every intent's KB entries"}
 # Estimate made before the Phase 6 runs from mid-test's token counts plus contact-us.md's ~220 tokens, US$ billed.
 ESTIMATE_FIX_USD = {"mid-fix-dev": 0.21, "mid-fix-test": 0.85, "mid-fix-hard": 0.07, "judge, mid-fix": 0.88}
+# Phase 7: the fixed arm re-run on the hard set with pii.mask on every message.
+MASK = {"before": "mid-fix", "after": "mid-mask", "split": "hard"}
+ESTIMATE_MASK_USD = {"mid-mask-hard": 0.06, "judge, mid-mask": 0.07}
 
 
 def load_runs() -> dict[tuple[str, str], list[dict]]:
@@ -190,6 +193,48 @@ def fix_rows(runs) -> list[str]:
     return lines
 
 
+def mask_rows(runs) -> list[str]:
+    """Phase 7: the fixed arm on the hard set before and after masking, and the messages whose outcome differs."""
+    import pii
+    from data import DATA, read_jsonl
+
+    before, after, split = MASK["before"], MASK["after"], MASK["split"]
+    if judge_scores(runs, after, split) is None:
+        return []
+    texts = [r["text"] for r in read_jsonl(DATA / f"{split}.jsonl")]
+    changed = sum(pii.mask(t) != t for t in texts)
+    head = ["Run", "Intent acc", "% escalated", "Reply ≥4", "Resolved", "S$ / 1k msgs", "Run log"]
+    lines = [
+        "",
+        "## PII masking",
+        "",
+        "`pii.py` replaces NRIC/FIN numbers, phone numbers, emails and card numbers with a tag before a message reaches",
+        f"a model or a trace. It changes {changed} of the {len(texts)} hard-set messages.",
+        "",
+        "| " + " | ".join(head) + " |",
+        "|" + "---|" * len(head),
+    ]
+    res, ok = {}, {}
+    for arm, label in ((before, f"{ARMS['mid']} + fix"), (after, f"{ARMS['mid']} + fix, masked")):
+        log, scores = runs[arm, split], judge_scores(runs, arm, split)
+        o, s = outcomes(log, scores), stage_rows(log)
+        res[arm] = o["resolved"]
+        by = defaultdict(dict)
+        for r in log:
+            by[r["id"]][r["stage"]] = r
+        ok[arm] = {k: m[1]["pred"] == m[1]["gold"] and not m[2]["pred"] and (scores.get(k) or 0) >= 4
+                   for k, m in by.items()}
+        lines.append("| " + " | ".join([label, s[1], s[6], f"{o['reply4']:.1%}", f"{o['resolved']:.1%}",
+                                        f"{o['per1k']:.2f}", f"`runs/{arm}-{split}.jsonl`"]) + " |")
+    gained = sorted(k for k in ok[after] if ok[after][k] and not ok[before][k])
+    lost = sorted(k for k in ok[after] if ok[before][k] and not ok[after][k])
+    lines += ["", f"Resolved goes from {res[before]:.1%} to {res[after]:.1%} "
+                  f"({(res[after] - res[before]) * 100:+.1f} points). No message changed, so any gap is run-to-run",
+              f"variation on identical input, not a cost of masking. {', '.join(gained) or 'None'} resolved only in "
+              f"the masked run, {', '.join(lost) or 'none'} only in the unmasked one."]
+    return lines
+
+
 def judge_scores(runs, arm: str, split: str) -> dict | None:
     log = runs.get(("judge", f"{arm}-{split}"))
     return {r["id"]: r["pred"] for r in log} if log is not None else None
@@ -210,12 +255,13 @@ def budget(runs) -> list[str]:
         "| Run | Estimate, US$ | Logged, US$ | Logged, S$ |",
         "|---|---|---|---|",
     ]
-    estimate = ESTIMATE_USD | ESTIMATE_FIX_USD
+    estimate = ESTIMATE_USD | ESTIMATE_FIX_USD | ESTIMATE_MASK_USD
     tot = {"judge": 0.0}
     for (arm, split), log in sorted(runs.items()):
         billed = sum(r.get("sgd_billed", r["sgd"]) for r in log)
-        if arm == "judge" and split.startswith(FIX["after"] + "-"):
-            tot["judge, " + FIX["after"]] = tot.get("judge, " + FIX["after"], 0.0) + billed
+        rerun = next((a for a in (FIX["after"], MASK["after"]) if split.startswith(a + "-")), None)
+        if arm == "judge" and rerun:
+            tot["judge, " + rerun] = tot.get("judge, " + rerun, 0.0) + billed
         elif arm == "judge" and split != "reference":
             tot["judge"] += billed
         elif billed:
@@ -226,7 +272,7 @@ def budget(runs) -> list[str]:
         est = estimate.get(key)
         name = "judge, every Phase 5 reply" if key == "judge" else key
         lines.append(f"| {name} | {f'{est:.2f}' if est is not None else '–'} | {sgd / rate:.2f} | {sgd:.2f} |")
-    for phase, est in (("Phase 5", ESTIMATE_USD), ("Phase 6", ESTIMATE_FIX_USD)):
+    for phase, est in (("Phase 5", ESTIMATE_USD), ("Phase 6", ESTIMATE_FIX_USD), ("Phase 7", ESTIMATE_MASK_USD)):
         sgd = sum(tot.get(k, 0.0) for k in est)
         if sgd:
             lines.append(f"| {phase} runs | {sum(est.values()):.2f} | {sgd / rate:.2f} | {sgd:.2f} |")
@@ -246,6 +292,7 @@ def render() -> str:
         "",
         *compare(runs),
         *fix_rows(runs),
+        *mask_rows(runs),
         "",
         "## Stage 1 and 2: classify and escalate",
         "",
