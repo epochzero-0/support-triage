@@ -23,6 +23,22 @@ The keyword rule has no reply stage, so it resolves nothing on its own.
 **Pick: mid tier, `gpt-6.1-terra`.** It is the cheapest arm whose resolved share is within 5 points of the best (flagship, 80.4%), the margin `PROBLEM.md` sets.
 It resolves 79.4% at S$1.85 per 1,000 messages: 6.5x cheaper than the flagship (S$11.96), at -1.0 points of resolved share.
 
+## The fix: one change to the picked arm
+
+Each message that should be resolved (gold intent outside the policy set) is either resolved or lost at the
+first stage that fails it: stage 1 picks the wrong intent, stage 2 escalates it anyway, or the stage 3
+reply scores under 4.
+Change: `kb/contact-us.md`, which says how to reach a person, joins every intent's KB entries. It targets stage 3.
+
+| Run | Set | Lost at stage 1 | Lost at stage 2 | Lost at stage 3 | Reply ≥4 | Resolved | p50 / p95 ms | S$ / 1k msgs | Run log |
+|---|---|---|---|---|---|---|---|---|---|
+| Mid tier, Phase 5 | test | 1 | 0 | 46 | 90.0% | 79.4% | 6,855 / 9,132 | 1.85 | `runs/mid-test.jsonl` |
+| Mid tier + fix | test | 1 | 0 | 3 | 99.3% | 87.7% | 6,955 / 9,004 | 2.14 | `runs/mid-fix-test.jsonl` |
+| Mid tier, Phase 5 | hard | 1 | 0 | 3 | 90.3% | 56.0% | 6,302 / 9,380 | 1.48 | `runs/mid-hard.jsonl` |
+| Mid tier + fix | hard | 1 | 0 | 0 | 100.0% | 62.0% | 6,210 / 9,351 | 1.64 | `runs/mid-fix-hard.jsonl` |
+
+Resolved on test goes from 79.4% to 87.7% (+8.3 points), on the hard set from 56.0% to 62.0%. It helped on test, so the change stays.
+
 ## Stage 1 and 2: classify and escalate
 
 *t* is the confidence threshold below which a message goes to a person. It is picked on dev as the lowest
@@ -62,19 +78,24 @@ Rows are the reference score, columns the judge's.
 ## Spend
 
 Logged spend is summed from the run logs at the rate billed: half rate for Batch API rows (`sgd_billed`),
-standard rate otherwise. The estimate was made before the Phase 5 runs from the small tier's test-run token
-counts and `config/prices.yaml`. Single test calls made outside a run are not logged (an estimated US$0.10).
+standard rate otherwise. Each phase's estimate was made before its runs from earlier runs' token counts and
+`config/prices.yaml`. Single test calls made outside a run are not logged (an estimated US$0.10).
 
 | Run | Estimate, US$ | Logged, US$ | Logged, S$ |
 |---|---|---|---|
 | judge, every Phase 5 reply | 2.33 | 2.30 | 2.97 |
 | flagship-hard | 0.49 | 0.95 | 1.23 |
 | flagship-test | 3.06 | 2.41 | 3.11 |
+| judge, mid-fix | 0.88 | 0.90 | 1.16 |
 | judge-reference | – | 0.09 | 0.12 |
 | mid-hard | 0.06 | 0.06 | 0.07 |
 | mid-test | 0.76 | 0.74 | 0.96 |
+| mid-fix-dev | 0.21 | 0.22 | 0.28 |
+| mid-fix-hard | 0.07 | 0.06 | 0.08 |
+| mid-fix-test | 0.85 | 0.86 | 1.11 |
 | small-dev | – | 0.04 | 0.05 |
 | small-hard | 0.01 | 0.01 | 0.01 |
 | small-test | – | 0.08 | 0.10 |
 | Phase 5 runs | 6.71 | 6.47 | 8.35 |
-| every logged run | – | 6.68 | 8.63 |
+| Phase 6 runs | 2.01 | 2.04 | 2.64 |
+| every logged run | – | 8.73 | 11.26 |

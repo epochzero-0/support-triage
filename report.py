@@ -22,6 +22,11 @@ MARGIN = 0.05  # PROBLEM.md: the cheapest arm within 5 points of the best resolv
 # Estimate made before the Phase 5 runs from small-test's token counts and prices.yaml, US$, at the rates billed.
 ESTIMATE_USD = {"small-hard": 0.01, "mid-test": 0.76, "mid-hard": 0.06, "flagship-test": 3.06,
                 "flagship-hard": 0.49, "judge": 2.33}
+# Phase 6: the picked arm re-run with one change, logged under its own arm name.
+FIX = {"before": "mid", "after": "mid-fix", "stage": 3,
+       "change": "`kb/contact-us.md`, which says how to reach a person, joins every intent's KB entries"}
+# Estimate made before the Phase 6 runs from mid-test's token counts plus contact-us.md's ~220 tokens, US$ billed.
+ESTIMATE_FIX_USD = {"mid-fix-dev": 0.21, "mid-fix-test": 0.85, "mid-fix-hard": 0.07, "judge, mid-fix": 0.88}
 
 
 def load_runs() -> dict[tuple[str, str], list[dict]]:
@@ -141,6 +146,50 @@ def pick(out: dict, models: dict) -> list[str]:
     ]
 
 
+def fix_rows(runs) -> list[str]:
+    """Phase 6: the picked arm before and after its one change, messages lost at each stage, test and hard."""
+    before, after = FIX["before"], FIX["after"]
+    if (after, "test") not in runs or judge_scores(runs, after, "test") is None:
+        return []
+    head = ["Run", "Set", "Lost at stage 1", "Lost at stage 2", "Lost at stage 3", "Reply ≥4", "Resolved",
+            "p50 / p95 ms", "S$ / 1k msgs", "Run log"]
+    lines = [
+        "",
+        "## The fix: one change to the picked arm",
+        "",
+        "Each message that should be resolved (gold intent outside the policy set) is either resolved or lost at the",
+        "first stage that fails it: stage 1 picks the wrong intent, stage 2 escalates it anyway, or the stage 3",
+        "reply scores under 4.",
+        f"Change: {FIX['change']}. It targets stage {FIX['stage']}.",
+        "",
+        "| " + " | ".join(head) + " |",
+        "|" + "---|" * len(head),
+    ]
+    res = {}
+    for split in SPLITS:
+        for arm, label in ((before, f"{ARMS[before]}, Phase 5"), (after, f"{ARMS[before]} + fix")):
+            if (arm, split) not in runs:
+                continue
+            log, scores = runs[arm, split], judge_scores(runs, arm, split)
+            s1 = [r for r in log if r["stage"] == 1]
+            esc = {r["id"]: r["pred"] for r in log if r["stage"] == 2}
+            lost = score.lost_at([r["gold"] for r in s1], [r["pred"] for r in s1], [esc[r["id"]] for r in s1],
+                                 [scores.get(r["id"]) for r in s1])
+            o = outcomes(log, scores)
+            res[arm, split] = o["resolved"]
+            lat = f"{o['lat'][0]:,.0f} / {o['lat'][1]:,.0f}" if o["lat"] else "–"
+            cells = [label, split, *(str(lost.count(k)) for k in (1, 2, 3)), f"{o['reply4']:.1%}",
+                     f"{o['resolved']:.1%}", lat, f"{o['per1k']:.2f}", f"`runs/{arm}-{split}.jsonl`"]
+            lines.append("| " + " | ".join(cells) + " |")
+    b, a = res[before, "test"], res[after, "test"]
+    verdict = "It helped on test, so the change stays." if a > b else \
+        "It didn't help on test, so the change is reverted; its row stays as the result."
+    lines += ["", f"Resolved on test goes from {b:.1%} to {a:.1%} ({(a - b) * 100:+.1f} points)"
+                  + (f", on the hard set from {res[before, 'hard']:.1%} to {res[after, 'hard']:.1%}"
+                     if (after, "hard") in res else "") + f". {verdict}"]
+    return lines
+
+
 def judge_scores(runs, arm: str, split: str) -> dict | None:
     log = runs.get(("judge", f"{arm}-{split}"))
     return {r["id"]: r["pred"] for r in log} if log is not None else None
@@ -155,28 +204,33 @@ def budget(runs) -> list[str]:
         "## Spend",
         "",
         "Logged spend is summed from the run logs at the rate billed: half rate for Batch API rows (`sgd_billed`),",
-        "standard rate otherwise. The estimate was made before the Phase 5 runs from the small tier's test-run token",
-        "counts and `config/prices.yaml`. Single test calls made outside a run are not logged (an estimated US$0.10).",
+        "standard rate otherwise. Each phase's estimate was made before its runs from earlier runs' token counts and",
+        "`config/prices.yaml`. Single test calls made outside a run are not logged (an estimated US$0.10).",
         "",
         "| Run | Estimate, US$ | Logged, US$ | Logged, S$ |",
         "|---|---|---|---|",
     ]
+    estimate = ESTIMATE_USD | ESTIMATE_FIX_USD
     tot = {"judge": 0.0}
     for (arm, split), log in sorted(runs.items()):
         billed = sum(r.get("sgd_billed", r["sgd"]) for r in log)
-        if arm == "judge" and split != "reference":
+        if arm == "judge" and split.startswith(FIX["after"] + "-"):
+            tot["judge, " + FIX["after"]] = tot.get("judge, " + FIX["after"], 0.0) + billed
+        elif arm == "judge" and split != "reference":
             tot["judge"] += billed
         elif billed:
             tot[f"{arm}-{split}"] = billed
     for key, sgd in tot.items():
-        if not sgd and key not in ESTIMATE_USD:
+        if not sgd and key not in estimate:
             continue
-        est = ESTIMATE_USD.get(key)
+        est = estimate.get(key)
         name = "judge, every Phase 5 reply" if key == "judge" else key
         lines.append(f"| {name} | {f'{est:.2f}' if est is not None else '–'} | {sgd / rate:.2f} | {sgd:.2f} |")
-    p5 = sum(tot.get(k, 0.0) for k in ESTIMATE_USD)
+    for phase, est in (("Phase 5", ESTIMATE_USD), ("Phase 6", ESTIMATE_FIX_USD)):
+        sgd = sum(tot.get(k, 0.0) for k in est)
+        if sgd:
+            lines.append(f"| {phase} runs | {sum(est.values()):.2f} | {sgd / rate:.2f} | {sgd:.2f} |")
     total = sum(tot.values())
-    lines.append(f"| Phase 5 runs | {sum(ESTIMATE_USD.values()):.2f} | {p5 / rate:.2f} | {p5:.2f} |")
     lines.append(f"| every logged run | – | {total / rate:.2f} | {total:.2f} |")
     return lines
 
@@ -191,6 +245,7 @@ def render() -> str:
         "Generated by `report.py` from the run logs in `runs/`. To change it, rerun `python report.py`.",
         "",
         *compare(runs),
+        *fix_rows(runs),
         "",
         "## Stage 1 and 2: classify and escalate",
         "",
